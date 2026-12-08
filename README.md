@@ -8,8 +8,6 @@ TODO: one or two sentences on what this is.
 - First-time setup, AI attribution settings and Paradev: [`docs/SETUP.md`](docs/SETUP.md).
 - Decisions log: [`docs/decisions.md`](docs/decisions.md).
 
-Commits are authored by the person who made them. AI coding agents are not listed as co-authors.
-
 ## License
 
 [MIT](LICENSE)

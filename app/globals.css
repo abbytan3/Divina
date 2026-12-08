@@ -1,0 +1,149 @@
+:root {
+  --paper: #f5f1e8;
+  --ink: #2f2a24;
+  --ink-soft: #655c50;
+  --line: #cfc6b5;
+  /* The one font: the system serif (New York on iPhone), so nothing to download. */
+  --font: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  color-scheme: light;
+  /* Every size below is in rem, so this one value scales the whole app. */
+  font-size: 112.5%;
+}
+
+:root[data-text-size="small"] {
+  font-size: 100%;
+}
+
+:root[data-text-size="large"] {
+  font-size: 131.25%;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.5rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.5rem);
+  text-align: center;
+}
+
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.welcome p {
+  max-width: 18rem;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.begin {
+  min-width: 10rem;
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: 0.5rem 2rem;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.begin:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.text-size {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.text-size legend {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.text-size label {
+  position: relative;
+  cursor: pointer;
+}
+
+.text-size input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  /* Invisible, but on top so taps reach it. */
+  z-index: 1;
+}
+
+.text-size span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5rem;
+  /* 44px is Apple's minimum touch target, whatever the text size. */
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.text-size input:checked + span {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.begin:focus-visible,
+.text-size input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

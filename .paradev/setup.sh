@@ -20,6 +20,7 @@ cd "$WS"
 git config core.hooksPath .githooks
 chmod +x .githooks/* 2>/dev/null || true
 log "Git hooks on (core.hooksPath = .githooks)."
+log "Branch: $(git branch --show-current). Name it like t15-session-flow; rename with git branch -m <name> before the first push."
 
 # ---- 2. Identity and attribution checks ---------------------------------------
 log "git user.name:  $(git config user.name || echo 'NOT SET')"

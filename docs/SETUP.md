@@ -37,9 +37,14 @@ The hooks strip AI co-author trailers from commit messages and block a push that
 ## 4. Paradev
 
 1. Add the repo folder as a project in Paradev.
-2. Create one workspace per task. `.paradev/setup.sh` runs by itself: hooks on, `.env` copied from the main checkout, ports reserved, dependencies installed.
+2. Create one workspace per task, named like the branch (t15-session-flow). `.paradev/setup.sh` runs by itself.
 3. In the workspace, start Claude Code (`claude`) or Codex (`codex`) and give it the task ID. Both read `AGENTS.md`.
 4. The Run button starts the dev server on this workspace's own ports. Personal overrides go in `.paradev/config.local.json` (git-ignored).
+
+## 5. GitHub settings (once per repo)
+
+- Settings → General → Pull Requests: allow squash merging only, and tick "Automatically delete head branches".
+- Settings → Rules → Rulesets → New branch ruleset, targeting the default branch: "Restrict deletions", "Block force pushes", and "Require a pull request before merging" with 0 required approvals, because a solo owner can't approve their own PR.
 
 ## Check
 

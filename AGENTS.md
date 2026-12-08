@@ -4,15 +4,13 @@ Rules for every coding agent in this repo: Codex reads this file directly, and C
 
 ## Project
 
-<!-- Fill these in once they are decided. Agents: if a line still says TODO, say so instead of guessing. -->
-
-- **What it is:** TODO
-- **Stack:** TODO
-- **Install:** TODO (Paradev's setup script installs dependencies automatically once a `package.json`, `requirements.txt` or `pyproject.toml` exists)
-- **Run locally:** TODO (Paradev's Run button detects a `dev` script or a Python app; see `.paradev/run.sh`)
-- **Build / test / lint:** TODO
-- **Deploy:** TODO
-- **Command centre (tasks and log):** TODO link
+- **What it is:** Divina, a web app for lectio divina (slow, prayerful reading of scripture), made to be added to the iPhone Home Screen. Design for iPhone width first and respect safe-area insets.
+- **Stack:** Next.js (App Router, TypeScript), React, plain CSS, Serwist (`@serwist/turbopack`) for offline, hosted on Vercel. API code goes in route handlers under `app/api/`.
+- **Install:** `npm install` (Node 20.9 or later). Paradev's setup script does this automatically.
+- **Run locally:** `npm run dev`, or Paradev's Run button. The service worker is off in development, so check offline behaviour with `npm run build` then `npm run start`.
+- **Build / test / lint:** `npm run build`, `npm run lint`, `npm run typecheck`. There are no automated tests yet.
+- **Deploy:** Vercel builds a preview for every pushed branch, and merging to `main` goes live. API keys are listed in `.env.example`; set real values in `.env` locally and in Vercel's environment variables.
+- **Command centre (tasks and log):** https://docs.google.com/spreadsheets/d/1j3FqOxPYMznJ19UCxw5xqqgi6fwsCQiUL2ViUBnhWKw/edit
 
 ## First steps in every session
 

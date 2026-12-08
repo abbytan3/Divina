@@ -1,6 +1,6 @@
 # Divina
 
-TODO: one or two sentences on what this is.
+A web app for lectio divina, the slow, prayerful reading of scripture. It is made to be added to the iPhone Home Screen and to open even without a connection.
 
 ## Working on this repo
 

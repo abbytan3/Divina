@@ -1,0 +1,34 @@
+# ---- Secrets: never committed ----
+.env
+.env.*
+!.env.example
+.dev.vars
+.secrets.*
+*.pem
+
+# ---- Personal agent and editor settings ----
+.claude/settings.local.json
+.paradev/config.local.json
+.vscode/settings.json
+
+# ---- Node / web ----
+node_modules/
+.next/
+.vercel/
+dist/
+build/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- Logs and OS files ----
+*.log
+.DS_Store
+Thumbs.db

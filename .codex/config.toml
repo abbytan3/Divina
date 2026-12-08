@@ -1,0 +1,6 @@
+# Project-level Codex settings. Codex loads this file only when it trusts the
+# project, so put the same line in ~/.codex/config.toml too (see docs/SETUP.md).
+
+# No "Co-authored-by: Codex" trailer on commits. The repo's commit-msg hook
+# strips any AI trailer that slips through anyway.
+commit_attribution = ""

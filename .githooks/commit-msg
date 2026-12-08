@@ -1,0 +1,29 @@
+#!/bin/sh
+# Strips AI-agent attribution from every commit message before the commit is made:
+#   - Co-authored-by trailers naming an AI agent or its address (anthropic, openai,
+#     codex, copilot, cursor, gemini, ...). A human named Claude is not matched.
+#   - "Generated with Claude Code / Codex" lines and Claude session links
+# Human co-authors are kept. Turned on once per clone with:
+#   git config core.hooksPath .githooks
+# (.paradev/setup.sh does this for every Paradev workspace.)
+
+MSG_FILE="$1"
+TMP_FILE="$MSG_FILE.tmp.$$"
+
+awk '
+{
+  line = tolower($0)
+  # skip a Co-authored-by trailer that names an AI agent or an AI noreply address
+  if (line ~ /^[[:space:]]*co-authored-by:/ &&
+      line ~ /(anthropic|openai|chatgpt|codex|copilot|cursor|gemini|aider|windsurf|codeium|\[bot\])/) next
+  # skip "Generated with ..." footers and Claude session links
+  if (line ~ /generated (with|by) \[?(claude|codex|copilot|cursor|gemini|chatgpt)/) next
+  if (line ~ /^[[:space:]]*claude-session:/) next
+  lines[++n] = $0
+}
+END {
+  # drop trailing blank lines left behind by the removed trailers
+  while (n > 0 && lines[n] ~ /^[[:space:]]*$/) n--
+  for (i = 1; i <= n; i++) print lines[i]
+}
+' "$MSG_FILE" > "$TMP_FILE" && mv "$TMP_FILE" "$MSG_FILE"

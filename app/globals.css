@@ -75,6 +75,7 @@ h1 {
 .welcome p {
   max-width: 18rem;
   color: var(--ink-soft);
+  text-wrap: balance;
 }
 
 .begin {

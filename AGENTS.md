@@ -18,7 +18,7 @@ Rules for every coding agent in this repo: Codex reads this file directly, and C
 
 1. Ask for the task ID and what the task says, unless the person has already said.
 2. Run `git config user.name` and `git config user.email`. If either is empty or not the person's own GitHub details, stop and ask them to fix it. Never change git config yourself.
-3. Run `git status --short --branch` and `git fetch origin`. If this copy is behind `origin/main`, bring it up to date before changing anything (see Git rules).
+3. Run `git fetch origin` and `git branch --show-current`. If you are on `main`, create the task's branch before changing anything: `git switch -c <branch-name> origin/main` (see Branch names). If you are already on the task's branch, run `git merge origin/main` to bring it up to date.
 4. List the files this task will change and tell the person before you start.
 
 ## Working rules
@@ -33,12 +33,21 @@ Rules for every coding agent in this repo: Codex reads this file directly, and C
 
 ## Git rules
 
-- Work on `main`. No branches or pull requests unless the person asks. The one exception is the local branch a Paradev workspace starts on (below).
-- Commit small and often (at least every 15 minutes of active work). Start each subject with the task ID, e.g. `T07: add reading plan screen`. Work with no task ID starts with `docs:` or `chore:`.
-- Stage only the files for this task. Never `git add .` or `git add -A`. Check `git diff --cached` before committing.
-- Before every push from the main checkout: `git pull --rebase origin main`, then run the build if one exists. Stop if it fails.
+- `main` is what's live. Nobody, agent or person, commits or pushes to `main` directly. Every change goes through a branch and a pull request, and the person merges it on GitHub after checking the preview.
+- One task = one branch = one Paradev workspace = one pull request.
 - Never force-push, rewrite pushed history, run `git reset --hard` on shared work, or skip hooks (`--no-verify` / `-n`).
-- If a pull or rebase conflicts in a file outside this task, stop and tell the person.
+
+### Branch names
+
+- Use the lowercase task ID, a hyphen, then 2 to 4 words in kebab-case: `t15-session-flow`, `t24-bible-api-function`.
+- For work with no task ID, start the name with `docs-` or `chore-`, for example `docs-setup-guide`.
+- A Paradev workspace is a git worktree on its own branch. Name the workspace with the branch name. If `git branch --show-current` shows a different name, rename it before the first push: `git branch -m t15-session-flow`.
+- Never reuse a branch after its pull request is merged. Start a new one from the latest `origin/main`.
+
+### Commits
+
+- Commit small and often, at least every 15 minutes of active work. Start each subject with the task ID, for example `T15: add Meditate step`. For work with no task ID, start with `docs:` or `chore:`.
+- Stage only the files for this task, by name. Never use `git add .` or `git add -A`. Check `git diff --cached` before committing.
 
 ### Commit credit: no AI co-authors
 
@@ -47,22 +56,24 @@ Rules for every coding agent in this repo: Codex reads this file directly, and C
 - This is enforced three ways: `.claude/settings.json` turns off Claude Code's attribution, `.codex/config.toml` turns off Codex's, and the `.githooks/commit-msg` hook strips any AI trailer that slips through (`.githooks/pre-push` blocks a push that still has one). Never remove or bypass these.
 - After the first commit of a session, run `git log -1 --format=full` and check the author is the person and there is no AI trailer before pushing.
 
+### Pushing and pull requests
+
+- Push the branch with `git push -u origin <branch-name>` the first time and `git push` after that. Run the build and tests first, if they exist. Vercel builds a preview for every pushed branch.
+- When the task works, open a pull request into `main` titled `T15: Session flow` (task ID, then a few words). In the body, say what changed, which files changed, how to check it on the preview (the steps on iPhone), and which lines were added to `docs/decisions.md`. Use `gh pr create` if `gh` is installed and signed in. Otherwise, give the person the link `https://github.com/<owner>/<repo>/compare/main...<branch-name>?expand=1`.
+- If the person wants an early preview, open the pull request as a draft and mark it ready when the task is done.
+- Never merge a pull request, approve your own, or push to `main`. The person reviews it, tests the preview and merges with **Squash and merge**, so `main` gets one commit per task.
+
+### Keeping a branch up to date
+
+- When `main` has moved, run `git fetch origin` and then `git merge origin/main` on the branch. Run the build, then push. Don't rebase a branch that has already been pushed, because that would need a force-push.
+- If the merge conflicts only in `docs/decisions.md`, keep both sides' lines in date order. For any other conflict, run `git merge --abort`, stop, and tell the person which files clashed.
+
 ### Parallel agents (Paradev workspaces)
 
-A Paradev workspace is its own git worktree on its own local branch. You're in one if `git branch --show-current` prints anything other than `main`.
-
-- Two workspaces running at once must not change the same file. Tell the person which files you will change.
-- Only one workspace at a time may change `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.githooks/`, `.paradev/`, `.gitignore` or dependency files (`package.json`, lockfiles, `requirements.txt`).
-- Never push the workspace branch or open a pull request from it. Deliver each small, working commit straight to `main`:
-  1. `git fetch origin`
-  2. `git rebase origin/main`
-  3. run the build if one exists
-  4. `git push origin HEAD:main`
-
-  If the push is rejected because `main` moved, repeat all steps. Never force-push.
-- If a rebase conflicts only in `docs/decisions.md`, keep both sides' lines in date order and continue. For any other conflict, run `git rebase --abort`, stop and tell the person.
+- Two branches open at the same time must not change the same file. Tell the person which files you will change.
+- Only one branch at a time may change `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/`, `.githooks/`, `.paradev/`, `.gitignore` or dependency files (`package.json`, lockfiles, `requirements.txt`).
 - Each workspace has its own dev-server ports (`.paradev/run.sh` prints them). Never stop a process you didn't start.
-- Never remove or prune worktrees. The person deletes workspaces in Paradev.
+- Never remove or prune worktrees or delete branches. After merging, the person deletes the workspace in Paradev, and GitHub deletes the branch.
 
 ## Secrets
 

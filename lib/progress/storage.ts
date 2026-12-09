@@ -1,15 +1,24 @@
-// Reads and writes progress in localStorage. Every call is guarded: storage may
-// be missing, blocked (private browsing, settings), full or hold junk, and the
-// app must keep working without it.
+// Reads and writes each plan's progress record in localStorage. Every call is
+// guarded: storage may be missing, blocked (private browsing, settings), full
+// or hold junk, and the app must keep working without it.
 import {
   canOverwrite,
-  EMPTY_PROGRESS,
+  emptyProgress,
   parseProgress,
   serializeProgress,
-  type Progress,
+  type ProgressRecord,
 } from "./progress.ts";
 
-export const PROGRESS_KEY = "divina.progress";
+const KEY_PREFIX = "divina.progress.";
+
+/** One key per plan, e.g. "divina.progress.christmas-week". */
+export function progressKey(planId: string): string {
+  return `${KEY_PREFIX}${planId}`;
+}
+
+export function isProgressKey(key: string): boolean {
+  return key.startsWith(KEY_PREFIX);
+}
 
 export type ProgressStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -23,21 +32,22 @@ export function browserStorage(): ProgressStorage | null {
   }
 }
 
-export function readProgress(storage: ProgressStorage | null): Progress {
-  if (!storage) return EMPTY_PROGRESS;
+export function readProgress(storage: ProgressStorage | null, planId: string): ProgressRecord {
+  if (!storage) return emptyProgress(planId);
   try {
-    return parseProgress(storage.getItem(PROGRESS_KEY));
+    return parseProgress(storage.getItem(progressKey(planId)), planId);
   } catch {
-    return EMPTY_PROGRESS;
+    return emptyProgress(planId);
   }
 }
 
-/** True when the progress was saved; false leaves it only in memory. */
-export function writeProgress(storage: ProgressStorage | null, progress: Progress): boolean {
+/** True when the record was saved; false leaves it only in memory. */
+export function writeProgress(storage: ProgressStorage | null, record: ProgressRecord): boolean {
   if (!storage) return false;
+  const key = progressKey(record.planId);
   try {
-    if (!canOverwrite(storage.getItem(PROGRESS_KEY))) return false;
-    storage.setItem(PROGRESS_KEY, serializeProgress(progress));
+    if (!canOverwrite(storage.getItem(key))) return false;
+    storage.setItem(key, serializeProgress(record));
     return true;
   } catch {
     return false;

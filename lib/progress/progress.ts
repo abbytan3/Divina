@@ -1,23 +1,26 @@
-// Reading progress kept on this device. Pure functions only: no storage, no
-// React, no imports, so `node lib/progress/progress.check.ts` can run them.
+// Reading progress, saved on this device first. Pure functions only: no
+// storage, no React, no imports, so `node lib/progress/progress.check.ts` can
+// run them.
 //
-// Completed days are keyed by the stable session id ("christmas-week-01"),
-// never by day number or position in the plan, so correcting or reordering
-// plan content later cannot un-complete a day the reader has finished.
+// Each plan has ONE small record of plain JSON:
+//   { "version": 1, "planId": "christmas-week",
+//     "completed": ["christmas-week-01"], "updatedAt": "2026-12-21T07:30:00.000Z" }
+// `completed` is a set of stable session ids, kept sorted with no repeats, so
+// two copies merge by union (mergeProgress) and a later sync (T34) can do the
+// same. Ids, never day numbers or positions, so correcting plan content later
+// cannot un-complete a day the reader has finished.
 
-/** Bump when the stored shape changes, and teach parseProgress the old one. */
+/** Bump when the record's shape changes, and teach parseProgress the old one. */
 export const PROGRESS_VERSION = 1;
 
-export type Progress = {
+export type ProgressRecord = {
   version: typeof PROGRESS_VERSION;
-  /** Session id -> when it was first completed (ISO 8601). */
-  completed: Readonly<Record<string, string>>;
+  planId: string;
+  /** Session ids completed, sorted, no repeats. */
+  completed: readonly string[];
+  /** When the record last changed (ISO 8601), or null if it never has. */
+  updatedAt: string | null;
 };
-
-export const EMPTY_PROGRESS: Progress = Object.freeze({
-  version: PROGRESS_VERSION,
-  completed: Object.freeze({}),
-});
 
 const MAX_ID_LENGTH = 200;
 
@@ -25,8 +28,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isSessionId(value: unknown): value is string {
+function isId(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "" && value.length <= MAX_ID_LENGTH;
+}
+
+function isTime(value: unknown): value is string {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value));
+}
+
+/** Sorted with no repeats, so equal sets always look the same. */
+function toSet(ids: Iterable<string>): string[] {
+  return [...new Set(ids)].sort();
+}
+
+function later(first: string | null, second: string | null): string | null {
+  if (first === null) return second;
+  if (second === null) return first;
+  return Date.parse(second) > Date.parse(first) ? second : first;
 }
 
 function readJson(raw: string | null | undefined): unknown {
@@ -38,32 +56,41 @@ function readJson(raw: string | null | undefined): unknown {
   }
 }
 
-/**
- * Turns the stored string back into progress. Anything missing, corrupt or in
- * an unknown format reads as no progress, never as an error. Entries that
- * don't make sense are dropped and the rest are kept.
- */
-export function parseProgress(raw: string | null | undefined): Progress {
-  const value = readJson(raw);
-  if (!isRecord(value) || value.version !== PROGRESS_VERSION) return EMPTY_PROGRESS;
-  if (!isRecord(value.completed)) return EMPTY_PROGRESS;
-
-  // Object.fromEntries defines own properties, so a "__proto__" key is inert.
-  const completed = Object.fromEntries(
-    Object.entries(value.completed).filter(
-      ([id, at]) => isSessionId(id) && typeof at === "string",
-    ),
-  ) as Record<string, string>;
-  return { version: PROGRESS_VERSION, completed };
+export function emptyProgress(planId: string): ProgressRecord {
+  return { version: PROGRESS_VERSION, planId, completed: [], updatedAt: null };
 }
 
-export function serializeProgress(progress: Progress): string {
-  return JSON.stringify({ version: PROGRESS_VERSION, completed: progress.completed });
+/**
+ * Turns a stored string back into this plan's record. Anything missing,
+ * corrupt, for another plan or in an unknown format reads as no progress,
+ * never as an error. Ids that don't make sense are dropped and the rest kept.
+ */
+export function parseProgress(raw: string | null | undefined, planId: string): ProgressRecord {
+  const value = readJson(raw);
+  if (
+    !isRecord(value) ||
+    value.version !== PROGRESS_VERSION ||
+    value.planId !== planId ||
+    !Array.isArray(value.completed)
+  ) {
+    return emptyProgress(planId);
+  }
+  return {
+    version: PROGRESS_VERSION,
+    planId,
+    completed: toSet(value.completed.filter(isId)),
+    updatedAt: isTime(value.updatedAt) ? value.updatedAt : null,
+  };
+}
+
+export function serializeProgress(record: ProgressRecord): string {
+  const { version, planId, completed, updatedAt } = record;
+  return JSON.stringify({ version, planId, completed: toSet(completed), updatedAt });
 }
 
 /**
  * False when the stored value was written by a newer version of the app, so an
- * older cached copy of the app never overwrites progress it can't read.
+ * older cached copy of the app never overwrites a record it can't read.
  */
 export function canOverwrite(raw: string | null | undefined): boolean {
   const value = readJson(raw);
@@ -74,37 +101,40 @@ export function canOverwrite(raw: string | null | undefined): boolean {
   );
 }
 
-export function isComplete(progress: Progress, sessionId: string): boolean {
-  return Object.hasOwn(progress.completed, sessionId);
+export function isComplete(record: ProgressRecord, sessionId: string): boolean {
+  return record.completed.includes(sessionId);
 }
 
 /**
  * Marks one session complete. Returns the same object when nothing changes
  * (already complete, or not a usable id), so callers can skip saving.
  */
-export function markComplete(progress: Progress, sessionId: string, at: Date): Progress {
-  if (!isSessionId(sessionId) || isComplete(progress, sessionId)) return progress;
-  const time = Number.isNaN(at.getTime()) ? new Date(0) : at;
+export function markComplete(
+  record: ProgressRecord,
+  sessionId: string,
+  at: Date,
+): ProgressRecord {
+  if (!isId(sessionId) || isComplete(record, sessionId)) return record;
   return {
     version: PROGRESS_VERSION,
-    completed: Object.fromEntries([
-      ...Object.entries(progress.completed),
-      [sessionId, time.toISOString()],
-    ]),
+    planId: record.planId,
+    completed: toSet([...record.completed, sessionId]),
+    updatedAt: Number.isNaN(at.getTime()) ? record.updatedAt : at.toISOString(),
   };
 }
 
 /**
- * Everything complete in either copy, e.g. this page's memory and what another
- * tab saved meanwhile. Progress only ever grows; nothing is un-completed.
+ * Union of two copies of the same plan's record (this page's memory and what
+ * another tab saved, or later a server copy). Progress only ever grows;
+ * nothing is un-completed. A record for a different plan is ignored.
  */
-export function mergeProgress(first: Progress, second: Progress): Progress {
+export function mergeProgress(first: ProgressRecord, second: ProgressRecord): ProgressRecord {
+  if (second.planId !== first.planId) return first;
   return {
     version: PROGRESS_VERSION,
-    completed: Object.fromEntries([
-      ...Object.entries(second.completed),
-      ...Object.entries(first.completed),
-    ]),
+    planId: first.planId,
+    completed: toSet([...first.completed, ...second.completed]),
+    updatedAt: later(first.updatedAt, second.updatedAt),
   };
 }
 
@@ -128,14 +158,14 @@ export type PlanDay = {
 export function planDays(
   sessionIds: readonly string[],
   totalDays: number,
-  progress: Progress,
+  record: ProgressRecord,
 ): PlanDay[] {
   const length = Math.max(Math.floor(totalDays) || 0, sessionIds.length);
   let nextFound = false;
   return Array.from({ length }, (_, index) => {
     const sessionId = sessionIds[index] ?? null;
     let status: DayStatus;
-    if (sessionId !== null && isComplete(progress, sessionId)) status = "complete";
+    if (sessionId !== null && isComplete(record, sessionId)) status = "complete";
     else if (!nextFound) {
       status = "next";
       nextFound = true;

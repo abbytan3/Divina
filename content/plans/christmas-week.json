@@ -1,0 +1,20 @@
+{
+  "id": "christmas-week",
+  "title": "Christmas Week",
+  "sessions": [
+    {
+      "id": "christmas-week-01",
+      "day": 1,
+      "date": "2026-12-21",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "The angel visits Mary",
+      "openingPrayer": "God, quiet my heart so I can hear what you are saying to me through this passage today.",
+      "meditationPrompt": "Read the passage again, slowly. Notice a word or phrase that catches your attention, and stay with it for a moment before you go on.\n\nThen come back to Mary’s answer: “let it be done to me according to your word.” She says it while she is still “greatly troubled” and still asking “How can this be”. Hold your own unanswered question beside hers, and if you are ready, let her words become your prayer too.",
+      "optionalNotes": "Gabriel’s promise that God will give Jesus “the throne of his father David” recalls God’s promise to David of a throne established forever (2 Samuel 7:12-16). The angel’s last words, “nothing spoken by God is impossible”, echo the question once put to Abraham: “Is anything too hard for Yahweh?” (Genesis 18:14). The WEB footnote gives another reading of verse 37: “For everything spoken by God is possible.”",
+      "linkedVerses": ["Isaiah 7:14", "2 Samuel 7:12-16", "Genesis 18:14"],
+      "closingPrayer": "Lord, like Mary I don’t understand everything you are doing. Thank you that you come close, and that my questions don’t send you away. Let it be done to me according to your word. Amen.",
+      "furtherInvitation": "If you’d like to keep praying, tell God in your own words what feels hard to say yes to right now. Or simply rest here in silence; that is prayer too.",
+      "reviewStatus": "Draft"
+    }
+  ]
+}

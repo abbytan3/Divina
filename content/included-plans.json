@@ -1,0 +1,4 @@
+{
+  "note": "Plans listed here are checked by npm run build (scripts/check-plans.mjs). Keep this empty until a plan ships; see docs/decisions.md.",
+  "plans": []
+}

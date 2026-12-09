@@ -6,4 +6,13 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
   globalIgnores([".next/**", "next-env.d.ts"]),
+  {
+    // The dev-only fixture must not ship; load it through fixtures/dev/passage.ts.
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["**/fixtures/**/*.json"] },
+      ],
+    },
+  },
 ]);

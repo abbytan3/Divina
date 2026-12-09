@@ -1,0 +1,218 @@
+/* The Bible reader (/bible). Uses the variables, serif font and rem sizes from
+   globals.css, so the text-size setting applies here too. */
+.bible {
+  --gutter-left: calc(env(safe-area-inset-left) + 1.5rem);
+  --gutter-right: calc(env(safe-area-inset-right) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 34rem;
+  margin: 0 auto;
+  /* The nav at the bottom carries the bottom padding and safe area. */
+  padding: calc(env(safe-area-inset-top) + 1rem) var(--gutter-right) 0 var(--gutter-left);
+}
+
+.bible h1 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.bible a {
+  color: inherit;
+}
+
+.bible-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+}
+
+.bible-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.bible-toggle {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.bible-toggle a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.bible-toggle a[aria-current="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.bible-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0 1.5rem;
+}
+
+.bible-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.bible-picker label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.bible-picker label:first-child {
+  flex: 2 1 10rem;
+}
+
+.bible-picker label:nth-child(2) {
+  flex: 1 1 5rem;
+}
+
+.bible-picker select {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  /* 16px or more stops iPhone Safari zooming in when the field is focused. */
+  font-size: max(1rem, 16px);
+  color: var(--ink);
+}
+
+.bible-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.25rem 1.25rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bible-button.primary {
+  border-color: var(--ink);
+}
+
+.bible-button small {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.bible-button[aria-disabled="true"] {
+  color: var(--ink-soft);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bible-button:active:not([aria-disabled="true"]),
+.bible-button:active:not([aria-disabled="true"]) small {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bible a:focus-visible,
+.bible button:focus-visible,
+.bible select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.bible-quiet {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+div.bible-quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.bible-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.bible-text p {
+  line-height: 1.8;
+  /* Keeps the line breaks in poetry. */
+  white-space: pre-line;
+}
+
+.bible-text .bible-mark {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.bible-notice {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.bible-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0 1.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.bible-nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 0.75rem;
+  /* Full width, so text scrolling underneath is hidden, even in the gutters. */
+  margin: 0 calc(-1 * var(--gutter-right)) 0 calc(-1 * var(--gutter-left));
+  padding: 0.75rem var(--gutter-right) calc(env(safe-area-inset-bottom) + 0.75rem)
+    var(--gutter-left);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.bible-nav .bible-button {
+  flex: 1;
+}

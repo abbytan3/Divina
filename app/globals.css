@@ -214,10 +214,17 @@ h1:focus {
   line-height: 1.8;
 }
 
-.verse-number {
-  margin-right: 0.2em;
-  font-size: 0.6em;
+.attribution {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.retry {
+  flex: none;
+  align-self: flex-start;
+  min-width: 8rem;
 }
 
 .placeholder,

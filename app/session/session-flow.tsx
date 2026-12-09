@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TextSizeSetting } from "../text-size-setting";
-import type { PassageText } from "./passage";
 import { PassageView } from "./passage-view";
 import { STAGES, type StageId } from "./stages";
+import { usePassage } from "./use-passage";
 
 export type SessionContent = {
   sceneTitle: string;
@@ -26,14 +26,10 @@ function Paragraphs({ text, className }: { text: string; className?: string }) {
     ));
 }
 
-export function SessionFlow({
-  content,
-  passage,
-}: {
-  content: SessionContent;
-  passage: PassageText | null;
-}) {
+export function SessionFlow({ content }: { content: SessionContent }) {
   const [index, setIndex] = useState(0);
+  // Asked for once the reader leaves Arrive, so opening the app costs no request.
+  const { state: passage, retry } = usePassage(content.reference, index > 0);
   // Kept here, not in the Meditate step, so the notes survive going back and forth.
   // They are not saved anywhere yet.
   const [notes, setNotes] = useState("");
@@ -85,7 +81,11 @@ export function SessionFlow({
             <>
               <h3 className="part">Opening prayer</h3>
               <Paragraphs text={content.openingPrayer} className="prayer" />
-              <PassageView reference={content.reference} passage={passage} />
+              <PassageView
+                reference={content.reference}
+                state={passage}
+                onRetry={retry}
+              />
             </>
           )}
 

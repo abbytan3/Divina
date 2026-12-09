@@ -3,6 +3,7 @@
 // never returned, logged or put in an error.
 import { parseReference, type Reference } from "../plans/reference";
 import { TRANSLATIONS, type Translation } from "../plans/types";
+import { ATTRIBUTION } from "./attribution";
 import { fetchEsvPassage } from "./esv";
 import { PassageError } from "./errors";
 import { fetchNltPassage } from "./nlt";
@@ -22,14 +23,6 @@ export type PassageQuery = { reference: Reference; translation: Translation };
 export type PassageQueryError = {
   code: "invalid_reference" | "invalid_translation";
   message: string;
-};
-
-// Wording from each publisher's permissions page. Check before launch.
-const ATTRIBUTION: Record<Translation, string> = {
-  esv:
-    "Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.",
-  nlt:
-    "Scripture quotations are taken from the Holy Bible, New Living Translation, copyright ©1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.",
 };
 
 const MAX_REFERENCE_LENGTH = 100;

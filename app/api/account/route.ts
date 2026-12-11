@@ -63,10 +63,6 @@ function configured(): boolean {
 }
 
 export async function POST(request: Request) {
-  if (!configured()) {
-    return failure(503, "not_configured", "Accounts are not set up on this server. Progress stays on this device.");
-  }
-
   const text = await request.text().catch(() => null);
   if (text === null) return failure(400, "bad_body", "The body could not be read.");
   if (new TextEncoder().encode(text).length > LIMITS.body) {
@@ -80,6 +76,9 @@ export async function POST(request: Request) {
   }
   const parsed = parseSyncRequest(body);
   if (!parsed.ok) return failure(400, parsed.error.code, parsed.error.message);
+  if (!configured()) {
+    return failure(503, "not_configured", "Accounts are not set up on this server. Progress stays on this device.");
+  }
   const { name, confirm, plans } = parsed.value;
   const key = accountKey(name);
 

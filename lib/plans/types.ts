@@ -19,6 +19,8 @@ export type Session = {
   /** A reference such as "Luke 1:26-38". Read it with parseReference. */
   passage: string;
   sceneTitle: string;
+  /** A short devotional thought shown before the reading. Optional. */
+  devotional?: PlanText;
   openingPrayer: PlanText;
   meditationPrompt: PlanText;
   optionalNotes?: PlanText;

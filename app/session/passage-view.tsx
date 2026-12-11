@@ -7,14 +7,17 @@ export function PassageView({
   reference,
   state,
   onRetry,
+  hideReference = false,
 }: {
   reference: string;
   state: PassageState;
   onRetry: () => void;
+  /** True where the reference is already shown, e.g. on the plan's passage card. */
+  hideReference?: boolean;
 }) {
   return (
     <section className="passage" aria-label={reference}>
-      <h3 className="reference">{reference}</h3>
+      {!hideReference && <h3 className="reference">{reference}</h3>}
       {state.status === "ready" ? (
         <>
           {state.passage.text.split(/\n\s*\n/).map((paragraph, index) => (

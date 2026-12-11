@@ -12,6 +12,11 @@ import { WelcomeBack } from "./welcome-back";
 // from the device; a slow network never keeps the reader out.
 const NAME_CHECK_TIMEOUT_MS = 5_000;
 
+// Set once the Home opening has played in this page load, so going back to
+// Home (from a plan page, say) doesn't play the opening again. Module state
+// survives client-side navigation; a fresh launch starts again at false.
+let openingWatched = false;
+
 /**
  * Asks for the reader's name on first visit, then shows the app and keeps
  * progress in sync with the account for that name: when the app opens, comes
@@ -34,7 +39,7 @@ export function AccountGate({
   // Home's opening: "intro" while it plays at launch, "again" when the name
   // was forgotten later and is being asked for again, null once done.
   const [opening, setOpening] = useState<"intro" | "again" | null>(
-    entry === "opening" ? "intro" : null,
+    entry === "opening" && !openingWatched ? "intro" : null,
   );
   const [prompt, setPrompt] = useState<"ask" | "joining" | null>(null);
   const [lastName, setLastName] = useState("");
@@ -146,6 +151,8 @@ export function AccountGate({
           <Opening
             askName={reader === undefined ? undefined : reader === null}
             canLeave={reader != null && prompt === null}
+            // A saved name gets the short opening: the logo only, no typing.
+            short={reader != null}
             instant={opening === null}
             initialName={lastName}
             onSubmitName={async (entered) => {
@@ -153,7 +160,10 @@ export function AccountGate({
               if (opening === null) setOpening("again");
               await submitName(entered);
             }}
-            onDone={() => setOpening(null)}
+            onDone={() => {
+              openingWatched = true;
+              setOpening(null);
+            }}
           />
         )}
         {welcomeBack && <div className="account-prompt">{welcomeBack}</div>}

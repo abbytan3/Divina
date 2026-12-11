@@ -52,8 +52,7 @@ function Typed({ text, start, step }: { text: string; start: number; step: numbe
 /**
  * The opening over Home. First launch (no name on this device): the name and
  * tagline type out and glide away, the logo fades in, and a name field
- * appears under it. Later launches (<html data-opening="short">, set before
- * first paint): just the logo. Once a name is set and nothing is waiting on
+ * appears under it. With a saved name (`short`): just the logo. Once a name is set and nothing is waiting on
  * the reader (canLeave), the logo moves to its place in the Home top bar
  * (data-home-logo) while the cream fades to reveal Home underneath. Under
  * Reduce Motion, or with no top bar to land on, it simply fades.
@@ -61,6 +60,7 @@ function Typed({ text, start, step }: { text: string; start: number; step: numbe
 export function Opening({
   askName,
   canLeave,
+  short,
   instant,
   initialName,
   onSubmitName,
@@ -69,6 +69,8 @@ export function Opening({
   /** No name on this device; undefined until read in the browser. */
   askName: boolean | undefined;
   canLeave: boolean;
+  /** A name is saved on this device: the logo only (see opening.css). */
+  short: boolean;
   /** Shown again after the opening finished (the name was forgotten): no intro. */
   instant: boolean;
   initialName: string;
@@ -131,6 +133,7 @@ export function Opening({
 
   const className = [
     "opening",
+    short && "opening-short",
     startedInstant && "opening-instant",
     leaving && "opening-leaving",
     leaving && `opening-${leaving}`,

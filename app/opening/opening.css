@@ -1,7 +1,7 @@
 /* The opening. Full timeline (first launch, or ?opening), in seconds:
    0.15 "Divina" types · 0.8 tagline types · 2.4 both glide away (1.2s) ·
    3.0 logo fades in (0.8s) · 3.6 name field appears (first launch only).
-   Short (later launches, <html data-opening="short">): logo fades in at once,
+   Short (a saved name, or <html data-opening="short"> before first paint): logo fades in at once,
    then flies to the top bar. Typing delays are set per character in
    opening.tsx. Only opacity and transform animate, so it stays smooth on
    older iPhones. */
@@ -182,20 +182,20 @@ html:has(.opening-fade) [data-home-logo] {
 
 /* Later launches: no words, the logo straight away, no field (unless this
    device turns out to have no usable name after all). */
-html[data-opening="short"] .opening-words {
+html[data-opening="short"] .opening-words, .opening-short .opening-words {
   display: none;
 }
 
-html[data-opening="short"] .opening-logo {
+html[data-opening="short"] .opening-logo, .opening-short .opening-logo {
   animation-duration: 0.35s;
   animation-delay: 0.05s;
 }
 
-html[data-opening="short"] .opening-name {
+html[data-opening="short"] .opening-name, .opening-short .opening-name {
   animation-delay: 0.4s;
 }
 
-html[data-opening="short"] .opening-name:not(.opening-name-needed) {
+html[data-opening="short"] .opening-name:not(.opening-name-needed), .opening-short .opening-name:not(.opening-name-needed) {
   display: none;
 }
 
@@ -328,7 +328,7 @@ html[data-opening="short"] .opening-name:not(.opening-name-needed) {
     animation-delay: 2.4s;
   }
 
-  html[data-opening="short"] .opening-logo {
+  html[data-opening="short"] .opening-logo, .opening-short .opening-logo {
     animation-duration: 0.3s;
     animation-delay: 0s;
   }

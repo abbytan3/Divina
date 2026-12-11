@@ -1,14 +1,15 @@
 /* The Bible reader (/bible). Uses the variables, serif font and rem sizes from
    globals.css, so the text-size setting applies here too. */
 .bible {
-  --gutter-left: calc(env(safe-area-inset-left) + 1.5rem);
-  --gutter-right: calc(env(safe-area-inset-right) + 1.5rem);
+  /* The same width and gutters as a tab page (app/ui/page.css), so the shared
+     top bar lines up exactly with Home and Plans. */
+  --gutter-left: calc(env(safe-area-inset-left) + 1.25rem);
+  --gutter-right: calc(env(safe-area-inset-right) + 1.25rem);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  max-width: 34rem;
+  max-width: 30rem;
   margin: 0 auto;
-  /* The shared top bar (app/ui/top-bar) spans these same gutters. */
   --page-gutter-left: var(--gutter-left);
   --page-gutter-right: var(--gutter-right);
   /* The nav at the bottom carries the bottom padding and safe area. */

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { firstName } from "../../lib/account/name";
 import {
   emptyProgress,
   nextDay,
   planDays,
 } from "../../lib/progress/progress";
+import { useReader } from "../account/reader-store";
 import { PlanView } from "../progress/plan-view";
 import { completeSession, useProgress } from "../progress/use-progress";
 import { TextSizeSetting } from "../text-size-setting";
@@ -51,6 +53,7 @@ export function SessionFlow({
 }) {
   // Null until this device's progress has been read in the browser.
   const progress = useProgress(planId);
+  const reader = useReader();
   const days = planDays(
     sessions.map((session) => session.id),
     totalDays,
@@ -137,6 +140,7 @@ export function SessionFlow({
           <h1 ref={heading} tabIndex={-1}>
             Divina
           </h1>
+          {reader && <p className="greeting">Welcome, {firstName(reader.name)}.</p>}
           <p>
             A quiet space to pray with scripture. Take a breath, and begin when
             you are ready.

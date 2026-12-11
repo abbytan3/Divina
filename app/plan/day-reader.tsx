@@ -101,6 +101,9 @@ export function DayReader({
   const [turn, setTurn] = useState<{ from: number; direction: Direction } | null>(null);
   const [within, setWithin] = useState(0);
   const [pull, setPull] = useState<Pull>(null);
+  // Changing this remounts the passage card folded away, so the card is always
+  // collapsed when the reader comes back to Read.
+  const [passageFold, setPassageFold] = useState(0);
 
   const pages = useRef<(HTMLDivElement | null)[]>([]);
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
@@ -138,6 +141,7 @@ export function DayReader({
 
     setTurn({ from: page, direction });
     setPage(to);
+    if (to === 1) setPassageFold((n) => n + 1);
     setWithin(target ? scrolledWithin(target) : 0);
     pullNow.current = null;
     setPull(null);
@@ -238,7 +242,12 @@ export function DayReader({
     <>
       <h3 className="part">Opening prayer</h3>
       <Paragraphs text={content.openingPrayer} className="prayer" />
-      <PassageCard reference={content.reference} state={passage} onRetry={retry} />
+      <PassageCard
+        key={passageFold}
+        reference={content.reference}
+        state={passage}
+        onRetry={retry}
+      />
     </>,
     <Paragraphs key="meditate" text={content.meditationPrompt} />,
     <>

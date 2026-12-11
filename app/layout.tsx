@@ -2,8 +2,10 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { OPENING_SEEN_SCRIPT } from "./opening/opening-seen-script";
 import { TEXT_SIZE_SCRIPT } from "./text-size";
 import { THEME_COLOR } from "./theme";
+import { TabBar } from "./ui/tab-bar";
 
 export const metadata: Metadata = {
   applicationName: "Divina",
@@ -25,10 +27,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The head script may change data-text-size before React loads.
+    // The head scripts may set data-text-size and data-opening-seen before React loads.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: OPENING_SEEN_SCRIPT }} />
       </head>
       <body>
         <SerwistProvider
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           reloadOnOnline={false}
         >
           {children}
+          <TabBar />
         </SerwistProvider>
       </body>
     </html>

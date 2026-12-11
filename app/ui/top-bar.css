@@ -1,0 +1,41 @@
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  /* Full width so content scrolling under it is hidden, even in the gutters. */
+  margin: 0 calc(-1 * var(--page-gutter-right)) 0 calc(-1 * var(--page-gutter-left));
+  padding: calc(env(safe-area-inset-top) + 0.75rem) var(--page-gutter-right) 0.75rem
+    var(--page-gutter-left);
+  background: var(--paper);
+}
+
+.top-bar-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.top-bar-logo {
+  display: block;
+  /* Fixed in px so the opening's flight lands on the same spot at any text size. */
+  width: 36px;
+  height: 36px;
+}
+
+.top-bar-logo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}

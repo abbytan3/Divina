@@ -1,0 +1,227 @@
+/* The opening. Timeline (normal motion), in seconds from launch:
+   0.15 "Divina" types · 0.8 tagline types · 2.5 both slide away ·
+   2.7 logo fades in · 3.1 "Go to Home" appears. Typing delays are set per
+   character in opening.tsx. Only opacity and transform animate, so it stays
+   smooth on older iPhones. */
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.5rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.5rem);
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  transition:
+    background-color 0.5s ease 0.1s,
+    opacity 0.4s ease;
+}
+
+/* A returning reader: hidden before first paint, then removed by React. */
+html[data-opening-seen] .opening {
+  display: none;
+}
+
+/* While the opening is up, Home underneath does not scroll and its own logo
+   waits for the opening's logo to land on it. */
+html:not([data-opening-seen]):has(.opening) {
+  overflow: hidden;
+}
+
+html:not([data-opening-seen]):has(.opening) [data-home-logo] {
+  visibility: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.opening-words {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 20rem;
+}
+
+.opening-title {
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  animation: opening-away-top-right 0.7s cubic-bezier(0.55, 0, 0.75, 0.2) 2.5s forwards;
+}
+
+.opening-tagline {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  animation: opening-away-bottom-left 0.7s cubic-bezier(0.55, 0, 0.75, 0.2) 2.5s forwards;
+}
+
+.opening-char {
+  opacity: 0;
+  animation: opening-show 1ms linear var(--delay) forwards;
+}
+
+.opening-logo {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: opening-logo-in 0.6s ease-out 2.7s forwards;
+}
+
+.opening-logo-mover {
+  display: block;
+  transform-origin: center;
+  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.opening-logo-image {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 1.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(59 42 30 / 0.12);
+}
+
+.opening-go {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 3rem);
+  min-width: 11rem;
+  min-height: 3rem;
+  padding: 0.5rem 2rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  color: var(--paper);
+  cursor: pointer;
+  touch-action: manipulation;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  animation: opening-appear 0.4s ease-out 3.1s forwards;
+}
+
+.opening-go:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* "Go to Home": the cream fades to show Home while the logo flies to the top bar. */
+.opening-leaving {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.opening-leaving .opening-go {
+  animation: none;
+}
+
+@keyframes opening-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes opening-appear {
+  from {
+    opacity: 0;
+    visibility: visible;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes opening-away-top-right {
+  to {
+    opacity: 0;
+    transform: translate(60vw, -45vh);
+  }
+}
+
+@keyframes opening-away-bottom-left {
+  to {
+    opacity: 0;
+    transform: translate(-60vw, 45vh);
+  }
+}
+
+@keyframes opening-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes opening-fade-in-out {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduce Motion: no typing, no sliding, no flight. The words fade in and out,
+   the logo fades in, and "Go to Home" fades the whole opening away. */
+@media (prefers-reduced-motion: reduce) {
+  .opening-char {
+    opacity: 1;
+    animation: none;
+  }
+
+  .opening-title,
+  .opening-tagline {
+    animation: none;
+  }
+
+  .opening-words {
+    opacity: 0;
+    animation: opening-fade-in-out 2s ease both;
+  }
+
+  .opening-logo {
+    animation: opening-show 0.5s ease 2s forwards;
+  }
+
+  .opening-go {
+    animation-delay: 2.4s;
+  }
+
+  .opening-logo-mover {
+    transition: none;
+  }
+
+  .opening-leaving {
+    opacity: 0;
+    background-color: var(--paper);
+  }
+
+  html:not([data-opening-seen]):has(.opening-leaving) [data-home-logo] {
+    visibility: visible;
+  }
+}

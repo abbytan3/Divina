@@ -275,9 +275,12 @@ export function DayReader({
         {content.sceneTitle}, Day {content.day} of {days.length}
       </h1>
 
-      <Link className="reader-close" href={planHref} aria-label={`Close, back to ${planTitle}`}>
-        <CloseIcon />
-      </Link>
+      {/* A band of page colour, so text scrolling up passes under the close button. */}
+      <div className="reader-topbar">
+        <Link className="reader-close" href={planHref} aria-label={`Close, back to ${planTitle}`}>
+          <CloseIcon />
+        </Link>
+      </div>
 
       {pull?.direction === "prev" && page > 0 && (
         <div

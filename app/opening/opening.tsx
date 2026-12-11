@@ -10,11 +10,12 @@ const TAGLINE =
   "Devotionals with Lectio Divina — the slow, prayerful reading of Scripture.";
 
 // Typing pace, in ms. The rest of the timeline is in opening.css and starts
-// after the tagline has finished (about 2.1s), so change both together.
-const TITLE_START = 150;
-const TITLE_STEP = 80;
-const TAGLINE_START = 800;
-const TAGLINE_STEP = 18;
+// after the tagline has finished (about 3.9s), so change both together.
+// Slow on purpose: the reader has time to read the tagline before it goes.
+const TITLE_START = 300;
+const TITLE_STEP = 150;
+const TAGLINE_START = 1500;
+const TAGLINE_STEP = 32;
 
 // Matched to the CSS transitions: the logo's flight and the plain fade.
 const FLY_MS = 650;

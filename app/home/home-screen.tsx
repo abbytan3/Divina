@@ -2,6 +2,7 @@ import { TopBar } from "../ui/top-bar";
 import { PACKAGES, SEASONAL_PLANS } from "./catalog";
 import { HomeGreeting } from "./home-greeting";
 import { PlanCard } from "./plan-card";
+import { ScrollRow } from "./scroll-row";
 import "./home.css";
 
 /** Home: the library of plans. */
@@ -29,13 +30,15 @@ export function HomeScreen() {
         <h2 id="seasonal-heading" className="home-section-heading">
           Seasonal plans
         </h2>
-        <ul className="plan-row">
-          {SEASONAL_PLANS.map((item) => (
-            <li key={item.id}>
-              <PlanCard item={item} size="small" />
-            </li>
-          ))}
-        </ul>
+        <ScrollRow>
+          <ul className="plan-row">
+            {SEASONAL_PLANS.map((item) => (
+              <li key={item.id}>
+                <PlanCard item={item} size="small" />
+              </li>
+            ))}
+          </ul>
+        </ScrollRow>
       </section>
     </main>
   );

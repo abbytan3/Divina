@@ -5,7 +5,7 @@ import { MAX_NAME_LENGTH } from "../../lib/account/name";
 import { useNameEntry } from "../account/name-screen";
 
 /**
- * The name field under the logo on first launch. Same checks and tidying as
+ * "Let's get you started." and the name field under the logo on first launch. Same checks and tidying as
  * the name screen (useNameEntry); Return or Go on the keyboard submits.
  */
 export function OpeningName({
@@ -32,6 +32,7 @@ export function OpeningName({
       onSubmit={submit}
       noValidate
     >
+      <h2 className="opening-name-heading">Let&rsquo;s get you started.</h2>
       <label className="visually-hidden" htmlFor={`${id}-name`}>
         Your full name
       </label>
@@ -51,7 +52,7 @@ export function OpeningName({
         maxLength={MAX_NAME_LENGTH + 20}
         readOnly={busy}
         aria-invalid={error !== null}
-        aria-describedby={error !== null ? `${id}-error ${id}-privacy` : `${id}-privacy`}
+        aria-describedby={error !== null ? `${id}-error` : undefined}
       />
       {error !== null && (
         <p id={`${id}-error`} className="opening-name-error" role="alert">
@@ -60,9 +61,6 @@ export function OpeningName({
       )}
       <p className="opening-name-status" aria-live="polite">
         {busy ? "One moment…" : ""}
-      </p>
-      <p id={`${id}-privacy`} className="opening-privacy">
-        Only your name and reading progress are stored.
       </p>
     </form>
   );

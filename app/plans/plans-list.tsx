@@ -21,7 +21,7 @@ export function PlansList({ christmasWeekDays }: { christmasWeekDays: number }) 
     return (
       <section className="plans-empty">
         <h2 className="plans-empty-heading">No plans yet</h2>
-        <p>When you begin a plan, it will wait for you here, keeping your place.</p>
+        <p>When you begin a plan, it will appear here.</p>
         <Link href="/" className="plans-empty-link">
           Explore plans
         </Link>
@@ -37,8 +37,8 @@ export function PlansList({ christmasWeekDays }: { christmasWeekDays: number }) 
           <span className="plans-item-title">Christmas Week</span>
           <span className="plans-item-detail">
             {finished
-              ? `All ${christmasWeekDays} days prayed`
-              : `${done} of ${christmasWeekDays} days prayed`}
+              ? `All ${christmasWeekDays} days completed`
+              : `${done} of ${christmasWeekDays} days completed`}
           </span>
           <span className="plans-meter" aria-hidden="true">
             <span

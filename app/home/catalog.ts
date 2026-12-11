@@ -21,10 +21,10 @@ export const PACKAGES: CatalogItem[] = [
   { id: "new-testament", title: "New Testament", detail: "Gospels, letters and Revelation", href: null, tint: "sage" },
 ];
 
-/** Plans for the seasons of the Church year, in calendar order. */
+/** Plans for the seasons of the Church year: the one that can be done now first, then calendar order. */
 export const SEASONAL_PLANS: CatalogItem[] = [
-  { id: "advent", title: "Advent", detail: "Waiting for the Light", href: null, tint: "plum" },
   { id: CHRISTMAS_WEEK_ID, title: "Christmas Week", detail: "7 days", href: CHRISTMAS_WEEK_HREF, tint: "gold" },
+  { id: "advent", title: "Advent", detail: "Waiting for the Light", href: null, tint: "plum" },
   { id: "epiphany", title: "Epiphany", detail: "The Light revealed", href: null, tint: "sand" },
   { id: "lent", title: "Lent", detail: "Return to the Lord", href: null, tint: "dusk" },
   { id: "holy-week", title: "Holy Week", detail: "The road to the cross", href: null, tint: "rose" },

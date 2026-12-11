@@ -45,7 +45,7 @@ export function WelcomeBack({
             No, enter a different name
           </button>
           <p className="privacy">
-            Days you have prayed on this device are kept and added to your
+            Days you have completed on this device are kept and added to your
             progress.
           </p>
         </div>

@@ -8,11 +8,25 @@
   min-height: 100dvh;
   max-width: 34rem;
   margin: 0 auto;
+  /* The shared top bar (app/ui/top-bar) spans these same gutters. */
+  --page-gutter-left: var(--gutter-left);
+  --page-gutter-right: var(--gutter-right);
   /* The nav at the bottom carries the bottom padding and safe area. */
   padding: calc(env(safe-area-inset-top) + 1rem) var(--gutter-right) 0 var(--gutter-left);
 }
 
-.bible h1 {
+/* Pages with the shared top bar: the bar carries the top inset. */
+.bible:has(> .top-bar) {
+  padding-top: 0;
+}
+
+/* ESV / NLT, just below the top bar. */
+.bible-translation {
+  display: flex;
+  padding-top: 0.25rem;
+}
+
+.bible-main h1 {
   font-size: 1.75rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -103,6 +117,7 @@
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   /* 16px or more stops iPhone Safari zooming in when the field is focused. */
+  font-family: var(--font);
   font-size: max(1rem, 16px);
   color: var(--ink);
 }

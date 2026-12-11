@@ -38,11 +38,23 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Form controls and links take the app's font and dark brown ink, never the
+   browser's own font or black (or link blue). */
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
 }
 
 .screen {

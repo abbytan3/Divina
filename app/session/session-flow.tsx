@@ -148,7 +148,7 @@ export function SessionFlow({
             </button>
           ) : upNext === null ? (
             <p className="arrive-note">
-              You have prayed all {days.length} days of {planTitle}. You can
+              You have completed all {days.length} days of {planTitle}. You can
               pray any of them again.
             </p>
           ) : nextId === null ? (

@@ -22,7 +22,6 @@ export default async function BiblePage({ searchParams }: Props) {
         />
       </div>
       <main className="bible-main">
-        <p className="bible-quiet">Choose a book and a chapter. One chapter loads at a time.</p>
         <Picker key={translation} bookSlug="genesis" chapter={1} translation={translation} />
       </main>
       <footer className="bible-footer">

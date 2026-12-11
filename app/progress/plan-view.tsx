@@ -72,8 +72,8 @@ export function PlanView({
         })}
       </ol>
       <p className="day-note">
-        Progress is kept on this device only. A day you miss stays here until
-        you pray it.
+        Progress is saved on this device first and synced to your name when
+        you are online. A day you miss stays here until you pray it.
       </p>
     </div>
   );

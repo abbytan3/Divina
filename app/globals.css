@@ -421,3 +421,69 @@ button.day-row:focus-visible {
   font-size: 0.875rem;
   color: var(--ink-soft);
 }
+
+/* Reader accounts: the name screen, the greeting and the welcome-back prompt. */
+.welcome .greeting {
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+.name-form {
+  width: 100%;
+}
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 20rem;
+}
+
+.name-field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  /* 16px or more stops iPhone Safari zooming in when the field is focused. */
+  font-size: max(1rem, 16px);
+  text-align: center;
+}
+
+.name-field input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.name-field input[aria-invalid="true"] {
+  border-color: var(--ink);
+}
+
+.welcome .name-error {
+  color: var(--ink);
+  font-style: italic;
+}
+
+.welcome .name-hint,
+.welcome .privacy {
+  font-size: 0.875rem;
+}
+
+.begin:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.overlay h2 {
+  text-align: center;
+}

@@ -3,6 +3,7 @@
 // never returned, logged or put in an error.
 import { parseReference, type Reference } from "../plans/reference";
 import { TRANSLATIONS, type Translation } from "../plans/types";
+import { SHORT_NOTICE } from "./attribution";
 import { fetchEsvPassage } from "./esv";
 import { PassageError } from "./errors";
 import { fetchNltPassage } from "./nlt";
@@ -13,7 +14,10 @@ export type PassageResponse = {
   translation: Translation;
   /** Plain text, paragraphs separated by a blank line. */
   text: string;
-  /** Copyright notice the publisher requires next to the text. */
+  /**
+   * The short credit to show with the text: "ESV" or "NLT". Pages also link to
+   * the full notice on /bible/copyright/<translation> (and to www.esv.org for ESV).
+   */
   attribution: string;
 };
 
@@ -22,14 +26,6 @@ export type PassageQuery = { reference: Reference; translation: Translation };
 export type PassageQueryError = {
   code: "invalid_reference" | "invalid_translation";
   message: string;
-};
-
-// Wording from each publisher's permissions page. Check before launch.
-const ATTRIBUTION: Record<Translation, string> = {
-  esv:
-    "Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.",
-  nlt:
-    "Scripture quotations are taken from the Holy Bible, New Living Translation, copyright ©1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.",
 };
 
 const MAX_REFERENCE_LENGTH = 100;
@@ -104,5 +100,5 @@ export async function getPassage({
       ? await fetchEsvPassage(query, requireKey("ESV_API_KEY"))
       : await fetchNltPassage(query, requireKey("NLT_API_KEY"));
 
-  return { reference: query, translation, text, attribution: ATTRIBUTION[translation] };
+  return { reference: query, translation, text, attribution: SHORT_NOTICE[translation] };
 }

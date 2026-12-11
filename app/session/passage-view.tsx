@@ -1,3 +1,4 @@
+import { ShortAttribution } from "../bible/short-attribution";
 import type { PassageState } from "./use-passage";
 
 // The text comes from /api/passage. While it loads, or if it can't, show a quiet
@@ -21,7 +22,11 @@ export function PassageView({
               {paragraph}
             </p>
           ))}
-          <p className="attribution">{state.passage.attribution}</p>
+          <ShortAttribution
+            // The API response carries its translation; use-passage asks for ESV.
+            translation={"translation" in state.passage && state.passage.translation === "nlt" ? "nlt" : "esv"}
+            className="attribution"
+          />
         </>
       ) : state.status === "failed" ? (
         <>

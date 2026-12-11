@@ -1,0 +1,36 @@
+{
+  "id": "fixture-valid",
+  "title": "Fixture: valid plan",
+  "sessions": [
+    {
+      "id": "fixture-valid-01",
+      "day": 1,
+      "date": "2026-12-01",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "A first scene",
+      "openingPrayer": "Quiet my heart.",
+      "meditationPrompt": {
+        "esv": "Read it slowly, in the ESV.",
+        "nlt": "Read it slowly, in the NLT."
+      },
+      "linkedVerses": ["Isaiah 7:14"],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-valid-02",
+      "day": 2,
+      "date": "2026-12-02",
+      "passage": "Psalm 23",
+      "sceneTitle": "A second scene",
+      "openingPrayer": "Lord, be with me.",
+      "meditationPrompt": "Read it again.",
+      "optionalNotes": "A note for the reader.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    }
+  ]
+}

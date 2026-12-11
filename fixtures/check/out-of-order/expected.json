@@ -1,0 +1,7 @@
+{
+  "expect": "fail",
+  "plan": "fixture-out-of-order",
+  "session": "fixture-out-of-order-02",
+  "category": "out of order",
+  "detail": "date must be later than the session before"
+}

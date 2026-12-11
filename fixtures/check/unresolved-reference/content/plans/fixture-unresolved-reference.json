@@ -1,0 +1,32 @@
+{
+  "id": "fixture-unresolved-reference",
+  "title": "Fixture: a linked verse that does not parse",
+  "sessions": [
+    {
+      "id": "fixture-unresolved-reference-01",
+      "day": 1,
+      "date": "2026-12-01",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "A first scene",
+      "openingPrayer": "Quiet my heart.",
+      "meditationPrompt": "Read it slowly.",
+      "linkedVerses": ["Isaiah 7:14"],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-unresolved-reference-02",
+      "day": 2,
+      "date": "2026-12-02",
+      "passage": "Psalm 23",
+      "sceneTitle": "A second scene",
+      "openingPrayer": "Lord, be with me.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": ["Lukas 1:5"],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    }
+  ]
+}

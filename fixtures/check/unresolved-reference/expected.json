@@ -1,0 +1,7 @@
+{
+  "expect": "fail",
+  "plan": "fixture-unresolved-reference",
+  "session": "fixture-unresolved-reference-02",
+  "category": "unresolved reference",
+  "detail": "linked verse \"Lukas 1:5\" is not a reference"
+}

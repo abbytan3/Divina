@@ -1,0 +1,21 @@
+{
+  "id": "fixture-missing-text",
+  "title": "Fixture: missing NLT text",
+  "sessions": [
+    {
+      "id": "fixture-missing-text-01",
+      "day": 1,
+      "date": "2026-12-01",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "A first scene",
+      "openingPrayer": "Quiet my heart.",
+      "meditationPrompt": {
+        "esv": "Read it slowly, in the ESV."
+      },
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    }
+  ]
+}

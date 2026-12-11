@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   attributionParagraphs,
@@ -8,7 +7,8 @@ import {
   TRANSLATION_NAMES,
 } from "../../../../lib/bible/attribution";
 import { TRANSLATIONS, type Translation } from "../../../../lib/plans/types";
-import { SHORT_NAME, withTranslation } from "../../translation";
+import { SHORT_NAME } from "../../translation";
+import { TopBar } from "../../../ui/top-bar";
 
 type Props = { params: Promise<{ translation: string }> };
 
@@ -38,11 +38,7 @@ export default async function CopyrightPage({ params }: Props) {
   const short = SHORT_NAME[translation];
   return (
     <>
-      <header className="bible-top">
-        <Link href={withTranslation("/bible", translation)} className="bible-back">
-          Bible
-        </Link>
-      </header>
+      <TopBar title="Bible" />
       <main className="bible-main">
         <h1>{short} copyright</h1>
         <p className="bible-quiet">{TRANSLATION_NAMES[translation]}</p>

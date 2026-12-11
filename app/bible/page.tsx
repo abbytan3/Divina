@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TopBar } from "../ui/top-bar";
 import { Picker } from "./picker";
 import { readTranslation, withTranslation } from "./translation";
 import { TranslationToggle } from "./translation-toggle";
@@ -13,18 +14,14 @@ export default async function BiblePage({ searchParams }: Props) {
 
   return (
     <>
-      <header className="bible-top">
-        <Link href="/" className="bible-back">
-          Divina
-        </Link>
+      <TopBar title="Bible" />
+      <div className="bible-translation">
         <TranslationToggle
           current={translation}
           hrefs={{ esv: withTranslation("/bible", "esv"), nlt: withTranslation("/bible", "nlt") }}
         />
-      </header>
+      </div>
       <main className="bible-main">
-        <h1>Bible</h1>
-        <p className="bible-quiet">Choose a book and a chapter. One chapter loads at a time.</p>
         <Picker key={translation} bookSlug="genesis" chapter={1} translation={translation} />
       </main>
       <footer className="bible-footer">

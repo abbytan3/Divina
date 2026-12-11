@@ -3,15 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { displayName, MAX_NAME_LENGTH, nameProblem } from "../../lib/account/name";
 
-/** The first screen: the reader's full name, which is also their account. */
-export function NameScreen({
-  initialName,
-  onSubmit,
-}: {
-  initialName: string;
-  /** Called with the tidied name; the screen shows "One moment" until it settles. */
-  onSubmit: (name: string) => Promise<void>;
-}) {
+/**
+ * The name entry shared by the name screen and the opening (app/opening):
+ * the same checks (nameProblem), the same tidying (displayName) and the same
+ * "busy until it settles", so both ask for a name the same way.
+ */
+export function useNameEntry(
+  initialName: string,
+  /** Called with the tidied name; busy stays true until it settles. */
+  onSubmit: (name: string) => Promise<void>,
+) {
   const [value, setValue] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,6 +30,20 @@ export function NameScreen({
       setBusy(false);
     }
   };
+
+  return { value, setValue, error, busy, submit };
+}
+
+/** The reader's full name, which is also their account, as a full screen. */
+export function NameScreen({
+  initialName,
+  onSubmit,
+}: {
+  initialName: string;
+  /** Called with the tidied name; the screen shows "One moment" until it settles. */
+  onSubmit: (name: string) => Promise<void>;
+}) {
+  const { value, setValue, error, busy, submit } = useNameEntry(initialName, onSubmit);
 
   return (
     <main className="screen">

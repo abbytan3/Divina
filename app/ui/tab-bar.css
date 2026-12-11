@@ -1,0 +1,63 @@
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-around;
+  padding: 0.25rem calc(env(safe-area-inset-right) + 0.5rem)
+    calc(env(safe-area-inset-bottom) + 0.25rem) calc(env(safe-area-inset-left) + 0.5rem);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+/* Same height as the bar, so the end of a page can scroll clear of it. */
+.tab-bar-spacer {
+  height: calc(env(safe-area-inset-bottom) + 3.75rem);
+}
+
+.tab {
+  flex: 1;
+  max-width: 7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 3.25rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-radius: 0.875rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-current="page"] {
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.tab-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Labels stay small at every text size, so three tabs always fit. */
+.tab-label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.tab[aria-current="page"] .tab-label {
+  font-weight: 600;
+}
+
+/* Not over the name screen or a full-screen prompt (AccountGate's welcome-back). */
+html:has(.name-form, .overlay) :is(.tab-bar, .tab-bar-spacer) {
+  display: none;
+}

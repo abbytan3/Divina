@@ -1,0 +1,344 @@
+/* The opening. Full timeline (first launch, or ?opening), in seconds:
+   0.3 "Divina" types · 1.5 tagline types (ends about 3.9) · a pause to read ·
+   6.0 both glide away (1.8s) · 6.9 logo fades in (1.3s) ·
+   7.9 "Let's get you started." and the name field appear (first launch only).
+   Short (a saved name, or <html data-opening="short"> before first paint): logo fades in at once,
+   then flies to the top bar. Typing delays are set per character in
+   opening.tsx. Only opacity and transform animate, so it stays smooth on
+   older iPhones. */
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.5rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.5rem);
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  transition:
+    background-color 0.5s ease 0.1s,
+    opacity 0.4s ease;
+}
+
+/* While the opening is up, Home underneath does not scroll, and its own logo
+   waits for the opening's logo to land on it. */
+html:has(.opening) {
+  overflow: hidden;
+}
+
+html:has(.opening) [data-home-logo] {
+  visibility: hidden;
+}
+
+html:has(.opening-fade) [data-home-logo] {
+  visibility: visible;
+}
+
+/* WelcomeBack ("Continue where you left off?") shows above the opening. */
+.account-prompt {
+  position: relative;
+  z-index: 110;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The words: type out, then glide off, "Divina" top-right, tagline bottom-left. */
+.opening-words {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 20rem;
+  pointer-events: none;
+}
+
+.opening-title,
+.opening-tagline {
+  /* Composited from the start, so the glide doesn't stutter as it begins. */
+  will-change: transform, opacity;
+}
+
+.opening-title {
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  animation: opening-glide-top-right 1.8s cubic-bezier(0.45, 0, 0.25, 1) 6s forwards;
+}
+
+.opening-tagline {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  animation: opening-glide-bottom-left 1.8s cubic-bezier(0.45, 0, 0.25, 1) 6s forwards;
+}
+
+.opening-char {
+  opacity: 0;
+  animation: opening-show 0.12s ease-out var(--delay) forwards;
+}
+
+/* The logo, with the name field under it. */
+.opening-stage {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 20rem;
+  transition: translate 0.3s ease;
+}
+
+/* Typing a name: lift the logo and field clear of the keyboard. */
+.opening:has(.opening-name input:focus) .opening-stage {
+  translate: 0 -18vh;
+}
+
+.opening-logo {
+  opacity: 0;
+  animation: opening-logo-in 1.3s ease-out 6.9s forwards;
+}
+
+.opening-logo-mover {
+  display: block;
+  transform-origin: center;
+  /* The flight to the top bar: calm, ease-in-out. Keep FLY_MS in opening.tsx in step. */
+  transition: transform 1.2s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.opening-logo-image {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 1.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(59 42 30 / 0.12);
+}
+
+.opening-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  animation: opening-appear 0.8s ease-out 7.9s forwards;
+}
+
+.opening-name input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  background: rgb(255 255 255 / 0.45);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  /* 16px or more stops iPhone Safari zooming in when the field is focused. */
+  font-size: max(1rem, 16px);
+  text-align: center;
+}
+
+.opening-name input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.opening-name input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.opening-name input[aria-invalid="true"] {
+  border-color: var(--ink);
+}
+
+.opening-name-error {
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.opening-name-status {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.opening-name-heading {
+  margin-bottom: 0.25rem;
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Later launches: no words, the logo straight away, no field (unless this
+   device turns out to have no usable name after all). */
+html[data-opening="short"] .opening-words, .opening-short .opening-words {
+  display: none;
+}
+
+html[data-opening="short"] .opening-logo, .opening-short .opening-logo {
+  animation-duration: 0.35s;
+  animation-delay: 0.05s;
+}
+
+html[data-opening="short"] .opening-name, .opening-short .opening-name {
+  animation-delay: 0.4s;
+}
+
+html[data-opening="short"] .opening-name:not(.opening-name-needed), .opening-short .opening-name:not(.opening-name-needed) {
+  display: none;
+}
+
+/* Asked for the name again after the opening had finished: no intro. */
+.opening-instant .opening-words {
+  display: none;
+}
+
+.opening-instant .opening-logo,
+.opening-instant .opening-name {
+  opacity: 1;
+  visibility: visible;
+  animation: none;
+}
+
+/* Leaving: the cream fades to show Home while the logo flies to the top bar. */
+.opening-leaving {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.opening.opening-leaving .opening-name {
+  animation: opening-hide 0.25s ease forwards;
+}
+
+/* No top bar to land on, or Reduce Motion: fade it all away. */
+.opening-fade {
+  opacity: 0;
+  background-color: var(--paper);
+}
+
+@keyframes opening-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes opening-appear {
+  from {
+    opacity: 0;
+    visibility: visible;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes opening-hide {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes opening-glide-top-right {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(45vw, -40vh);
+  }
+}
+
+@keyframes opening-glide-bottom-left {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-45vw, 40vh);
+  }
+}
+
+@keyframes opening-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes opening-fade-in-out {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduce Motion: no typing, no gliding, no flight, no lift. The words fade in
+   and out, the logo and field fade in, and leaving fades the whole opening
+   away (opening.tsx picks the fade). */
+@media (prefers-reduced-motion: reduce) {
+  .opening-char {
+    opacity: 1;
+    animation: none;
+  }
+
+  .opening-title,
+  .opening-tagline {
+    animation: none;
+  }
+
+  .opening-words {
+    opacity: 0;
+    animation: opening-fade-in-out 5s ease both;
+  }
+
+  .opening-logo {
+    animation: opening-show 0.8s ease 5s forwards;
+  }
+
+  .opening-name {
+    animation-delay: 5.6s;
+  }
+
+  html[data-opening="short"] .opening-logo, .opening-short .opening-logo {
+    animation-duration: 0.3s;
+    animation-delay: 0s;
+  }
+
+  .opening-stage,
+  .opening-logo-mover {
+    transition: none;
+  }
+}

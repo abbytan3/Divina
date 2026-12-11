@@ -52,6 +52,9 @@ const passageRoute: RuntimeCaching = {
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
+  // The day reader links to /plan/<id>?day=N; that must find the precached plan
+  // page offline. Not every parameter: Next's ?_rsc requests must not match.
+  precacheOptions: { ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/] },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createSerwistRoute } from "@serwist/turbopack";
+import { findPlan, planIds } from "../../plan/plans";
 
 // Changes with each commit, so a new deploy replaces the cached app shell.
 const revision =
@@ -8,14 +9,19 @@ const revision =
   crypto.randomUUID();
 
 /**
- * App pages saved at install, so they open offline (including after a
- * client-side link: if the page's RSC request fails offline, Next falls back to
- * a full page load, which the precache answers). Every URL here must exist in
- * the build: one that answers 404 makes the service worker install fail, and
- * the app then has no offline support at all. /plans and /plan/christmas-week
- * (with /day/1 to /day/7) are added once those pages are on main.
+ * App pages saved at install, so they open offline. Plan pages come from the
+ * same functions as each page's generateStaticParams (dynamicParams is false),
+ * so a listed URL always exists: one that answered 404 would make the service
+ * worker install fail. /bible is left out: its chapters need the network.
  */
-const APP_PAGES = ["/"];
+const APP_PAGES = [
+  "/",
+  "/plans",
+  ...planIds().flatMap((planId) => [
+    `/plan/${planId}`,
+    ...(findPlan(planId)?.days ?? []).map((day) => `/plan/${planId}/day/${day.day}`),
+  ]),
+];
 
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
   createSerwistRoute({

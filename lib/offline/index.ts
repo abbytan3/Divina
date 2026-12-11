@@ -4,7 +4,6 @@ import christmasWeek from "../../content/plans/christmas-week.json";
 import type { Plan } from "../plans/types.ts";
 import {
   downloadPlanFrom,
-  describeBytes,
   downloadStatusFor,
   estimateBytes,
   planVerses,

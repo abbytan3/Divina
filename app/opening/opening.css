@@ -131,6 +131,12 @@ html:not([data-opening-seen]):has(.opening) [data-home-logo] {
   animation: none;
 }
 
+/* No top bar to fly to (the name screen comes first): fade it all away. */
+.opening-fade {
+  opacity: 0;
+  background-color: var(--paper);
+}
+
 @keyframes opening-show {
   to {
     opacity: 1;
@@ -187,7 +193,8 @@ html:not([data-opening-seen]):has(.opening) [data-home-logo] {
 }
 
 /* Reduce Motion: no typing, no sliding, no flight. The words fade in and out,
-   the logo fades in, and "Go to Home" fades the whole opening away. */
+   the logo fades in, and "Go to Home" fades the whole opening away
+   (.opening-fade, chosen in opening.tsx). */
 @media (prefers-reduced-motion: reduce) {
   .opening-char {
     opacity: 1;
@@ -216,12 +223,7 @@ html:not([data-opening-seen]):has(.opening) [data-home-logo] {
     transition: none;
   }
 
-  .opening-leaving {
-    opacity: 0;
-    background-color: var(--paper);
-  }
-
-  html:not([data-opening-seen]):has(.opening-leaving) [data-home-logo] {
+  html:not([data-opening-seen]):has(.opening-fade) [data-home-logo] {
     visibility: visible;
   }
 }

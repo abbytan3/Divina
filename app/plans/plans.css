@@ -46,7 +46,8 @@
 
 .plans-item-detail {
   font-size: 0.875rem;
-  color: var(--ink-soft);
+  /* --ink, not --ink-soft: the tints are too dark for the softer brown. */
+  color: var(--ink);
 }
 
 .plans-meter {

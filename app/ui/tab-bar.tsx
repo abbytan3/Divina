@@ -11,7 +11,7 @@ const TABS: Tab[] = [
   {
     href: "/",
     label: "Home",
-    current: (path) => path === "/" || path === "/home",
+    current: (path) => path === "/",
     icon: (
       <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
     ),
@@ -40,17 +40,14 @@ const TABS: Tab[] = [
 // The day reader (/plan/<plan>/day/<day>) has the whole screen to itself.
 const DAY_READER = /^\/plan\/[^/]+\/day\//;
 
-// Phase 1 only: "/" still shows the old Arrive screen until app/page.tsx
-// renders Home, so the bar stays off it for now. Remove with that change.
-const NOT_YET_HOME = "/";
-
 /**
  * The bottom tab bar: Home, Plans and Bible. Rendered once in the layout and
  * fixed above the home indicator; a spacer keeps page content clear of it.
+ * tab-bar.css also hides it while the name screen or a prompt is showing.
  */
 export function TabBar() {
   const path = usePathname() ?? "/";
-  if (DAY_READER.test(path) || path === NOT_YET_HOME) return null;
+  if (DAY_READER.test(path)) return null;
 
   return (
     <>

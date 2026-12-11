@@ -56,3 +56,8 @@
 .tab[aria-current="page"] .tab-label {
   font-weight: 600;
 }
+
+/* Not over the name screen or a full-screen prompt (AccountGate's welcome-back). */
+html:has(.name-form, .overlay) :is(.tab-bar, .tab-bar-spacer) {
+  display: none;
+}

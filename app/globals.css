@@ -1,8 +1,9 @@
 :root {
-  --paper: #f5f1e8;
-  --ink: #2f2a24;
-  --ink-soft: #655c50;
-  --line: #cfc6b5;
+  /* Cream paper and dark brown ink. --paper is repeated as THEME_COLOR in app/theme.ts. */
+  --paper: #f3ead8;
+  --ink: #3b2a1e;
+  --ink-soft: #6b5644;
+  --line: #dccdb2;
   /* The one font: the system serif (New York on iPhone), so nothing to download. */
   --font: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   color-scheme: light;

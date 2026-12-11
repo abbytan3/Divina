@@ -15,9 +15,10 @@ const TITLE_STEP = 80;
 const TAGLINE_START = 800;
 const TAGLINE_STEP = 18;
 
-// How long the logo takes to reach the top bar (matches the CSS transition).
+// How long the logo takes to reach the top bar, and the plain fade (both
+// match the CSS transitions).
 const LEAVE_MS = 650;
-const LEAVE_MS_REDUCED = 400;
+const LEAVE_MS_FADE = 400;
 
 /**
  * Each character fades in on its own delay, so the words "type out" with CSS
@@ -46,31 +47,42 @@ function Typed({ text, start, step }: { text: string; start: number; step: numbe
  * The opening: the name and tagline type out, slide away, and the logo fades
  * in. "Go to Home" carries the logo to its place in the Home top bar (the
  * element marked data-home-logo) and fades the cream away to reveal Home,
- * which is already rendered underneath. Under Reduce Motion it is all fades.
+ * which is already rendered underneath. Under Reduce Motion, or when the name
+ * screen comes first, it fades instead.
  */
 export function Opening({ onDone }: { onDone: () => void }) {
-  const [leaving, setLeaving] = useState(false);
+  const [leaving, setLeaving] = useState<"fly" | "fade" | null>(null);
   const mover = useRef<HTMLSpanElement>(null);
 
   function goHome() {
     if (leaving) return;
-    setLeaving(true);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // On first launch the name screen comes before Home, so there may be no
+    // top bar to fly to; then the opening just fades, as under Reduce Motion.
     const target = document.querySelector("[data-home-logo]");
     const logo = mover.current;
-    if (!reduced && logo && target) {
-      const from = logo.getBoundingClientRect();
-      const to = target.getBoundingClientRect();
-      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-      logo.style.transform = `translate(${dx}px, ${dy}px) scale(${to.width / from.width})`;
+    if (reduced || !logo || !target) {
+      setLeaving("fade");
+      window.setTimeout(onDone, LEAVE_MS_FADE);
+      return;
     }
-    window.setTimeout(onDone, reduced ? LEAVE_MS_REDUCED : LEAVE_MS);
+
+    const from = logo.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    logo.style.transform = `translate(${dx}px, ${dy}px) scale(${to.width / from.width})`;
+    setLeaving("fly");
+    window.setTimeout(onDone, LEAVE_MS);
   }
 
   return (
-    <div className={leaving ? "opening opening-leaving" : "opening"}>
+    <div
+      className={
+        leaving === null ? "opening" : `opening opening-leaving opening-${leaving}`
+      }
+    >
       <div className="opening-words">
         <h1 className="opening-title">
           <Typed text={TITLE} start={TITLE_START} step={TITLE_STEP} />

@@ -129,7 +129,8 @@ a.plan-card:focus-visible {
 .plan-card-detail {
   font-size: 0.8125rem;
   line-height: 1.35;
-  color: var(--ink-soft);
+  /* --ink, not --ink-soft: the tints are too dark for the softer brown. */
+  color: var(--ink);
 }
 
 .tint-clay { background: linear-gradient(150deg, #f1dcc6, #dcb894); }

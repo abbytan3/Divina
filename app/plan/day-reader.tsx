@@ -368,41 +368,36 @@ export function DayReader({
       >
         <div className="reader-page-inner reader-done">
           {heading(DONE, `Day ${content.day} complete`, "reader-title")}
-          <p className="soft">Thank you for spending this time.</p>
           {following === null ? (
             <>
               <p>
-                You have prayed all {days.length} days of {planTitle}. You can pray any of
-                them again.
+                You have completed all {days.length} days of Divina&rsquo;s {planTitle} plan.
               </p>
-              <Link className="start-reading" href={planHref}>
-                Back to {planTitle}
-              </Link>
+              <div className="end-actions">
+                <Link className="start-reading" href={planHref}>
+                  Back to {planTitle}
+                </Link>
+                <Link className="start-reading secondary" href="/">
+                  Back to Home
+                </Link>
+              </div>
             </>
           ) : following.sessionId === null ? (
             <>
               <p className="soft">Day {following.day} is not ready yet. Please come back soon.</p>
-              <Link className="start-reading" href={planHref}>
-                Back to {planTitle}
-              </Link>
+              <div className="end-actions">
+                <Link className="start-reading" href={planHref}>
+                  Continue to Day {following.day}
+                </Link>
+              </div>
             </>
           ) : (
-            <>
-              <Link
-                className="start-reading"
-                href={`/plan/${planId}/day/${following.day}`}
-                // Day N+1 opens once this day is complete.
-                aria-disabled={following.status === "upcoming" || undefined}
-                onClick={(event) => {
-                  if (following.status === "upcoming") event.preventDefault();
-                }}
-              >
+            // Continue goes to the plan page, where Day N+1 is the current day.
+            <div className="end-actions">
+              <Link className="start-reading" href={planHref}>
                 Continue to Day {following.day}
               </Link>
-              <Link className="link-quiet" href={planHref}>
-                Back to {planTitle}
-              </Link>
-            </>
+            </div>
           )}
           <button type="button" className="visually-hidden focusable" onClick={() => goTo(DONE - 1)}>
             Back to {DAY_SECTIONS[DONE - 1]}

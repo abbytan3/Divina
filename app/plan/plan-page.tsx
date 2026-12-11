@@ -151,10 +151,6 @@ export function PlanPage({
           )}
         </section>
 
-        <p className="plan-note">
-          Progress is saved on this device first and synced to your name when you
-          are online. A day you miss stays here until you pray it.
-        </p>
       </div>
     </main>
   );

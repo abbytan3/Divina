@@ -583,8 +583,20 @@
   text-align: center;
 }
 
+.end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .reader-done .start-reading {
   align-self: stretch;
+  margin-top: 0;
+}
+
+.start-reading.secondary {
+  background: transparent;
+  color: var(--ink);
 }
 
 .reader-locked {

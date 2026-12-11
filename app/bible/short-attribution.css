@@ -1,0 +1,8 @@
+/* The short credit line under a passage. Also used by the session's Read step,
+   so it is imported by the component rather than from bible.css. */
+.credit a {
+  color: inherit;
+  /* Keeps a comfortable tap area on a small line of text. */
+  display: inline-block;
+  padding: 0.25rem 0;
+}

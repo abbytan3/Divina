@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ATTRIBUTION,
+  attributionParagraphs,
   ESV_SITE,
   PERMISSIONS_URL,
   TRANSLATION_NAMES,
@@ -46,10 +46,13 @@ export default async function CopyrightPage({ params }: Props) {
       <main className="bible-main">
         <h1>{short} copyright</h1>
         <p className="bible-quiet">{TRANSLATION_NAMES[translation]}</p>
-        <p className="bible-notice">{ATTRIBUTION[translation]}</p>
+        {attributionParagraphs(translation).map((paragraph) => (
+          <p key={paragraph} className="bible-notice">
+            {paragraph}
+          </p>
+        ))}
         <p>
           The text is loaded from the publisher&rsquo;s own service when you open a chapter.
-          Divina does not keep a copy.
         </p>
         <p>
           {translation === "esv" ? (
@@ -62,7 +65,7 @@ export default async function CopyrightPage({ params }: Props) {
             </>
           ) : null}
           <a href={PERMISSIONS_URL[translation]} target="_blank" rel="noopener noreferrer">
-            The publisher&rsquo;s permissions page
+            {translation === "esv" ? "The ESV API terms of use" : "Tyndale\u2019s permissions page"}
           </a>
           .
         </p>

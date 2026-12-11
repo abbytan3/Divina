@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ATTRIBUTION, ESV_SITE } from "../../lib/bible/attribution";
+import { attributionParagraphs, ESV_SITE } from "../../lib/bible/attribution";
 import type { Translation } from "../../lib/plans/types";
 import { SHORT_NAME } from "./translation";
 
@@ -7,7 +7,9 @@ import { SHORT_NAME } from "./translation";
 export function ChapterFooter({ translation }: { translation: Translation }) {
   return (
     <footer className="bible-footer">
-      <p>{ATTRIBUTION[translation]}</p>
+      {attributionParagraphs(translation).map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
       {translation === "esv" ? (
         <p>
           ESV text provided by{" "}

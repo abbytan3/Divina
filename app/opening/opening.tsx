@@ -17,8 +17,8 @@ const TITLE_STEP = 150;
 const TAGLINE_START = 1500;
 const TAGLINE_STEP = 32;
 
-// Matched to the CSS transitions: the logo's flight and the plain fade.
-const FLY_MS = 650;
+// Matched to the CSS transitions: the logo's flight (opening.css, 1.2s) and the plain fade.
+const FLY_MS = 1200;
 const FADE_MS = 400;
 // After the name is entered, the keyboard closes and the logo settles first.
 const SETTLE_MS = 350;

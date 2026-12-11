@@ -118,7 +118,8 @@ html:has(.opening-fade) [data-home-logo] {
 .opening-logo-mover {
   display: block;
   transform-origin: center;
-  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
+  /* The flight to the top bar: calm, ease-in-out. Keep FLY_MS in opening.tsx in step. */
+  transition: transform 1.2s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
 .opening-logo-image {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { OPENING_SCRIPT } from "./opening/opening-script";
 import { TEXT_SIZE_SCRIPT } from "./text-size";
-import { THEME_COLOR } from "./theme";
+import { THEME_COLOR, THEME_COLOR_DARK } from "./theme";
 import { TabBar } from "./ui/tab-bar";
 
 export const metadata: Metadata = {
@@ -20,7 +20,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: THEME_COLOR,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR_DARK },
+  ],
   // Draw edge to edge; globals.css pads with the safe-area insets.
   viewportFit: "cover",
 };

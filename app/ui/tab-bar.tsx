@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { UserMenu } from "./user-menu";
 import "./tab-bar.css";
 
 type Tab = { href: string; label: string; icon: ReactNode; current: (path: string) => boolean };
@@ -53,6 +54,7 @@ export function TabBar() {
     <>
       <div className="tab-bar-spacer" aria-hidden="true" />
       <nav className="tab-bar" aria-label="Main">
+        <UserMenu />
         {TABS.map((tab) => {
           const current = tab.current(path);
           return (

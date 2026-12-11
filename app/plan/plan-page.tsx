@@ -10,7 +10,10 @@ import { CheckIcon } from "./icons";
 import { DAY_SECTIONS, type DayContent } from "./plans";
 import "./plan.css";
 
-type DaySummary = Pick<DayContent, "id" | "day" | "dateLabel" | "sceneTitle" | "reference">;
+type DaySummary = Pick<
+  DayContent,
+  "id" | "day" | "weekday" | "shortDate" | "dateLabel" | "sceneTitle" | "reference"
+>;
 
 // A day can be opened once it is complete or it is the next one. Later days
 // wait their turn, and a day not written yet can't be opened at all (T16).
@@ -93,11 +96,15 @@ export function PlanPage({
                   disabled={!canOpen(day)}
                   onClick={() => setChosen(day.day)}
                 >
+                  {/* Three lines, the same on every card: DAY 5 / Friday / 25th Dec. */}
                   <span className="strip-name">Day {day.day}</span>
-                  <span className="strip-date">{entry?.dateLabel ?? "Soon"}</span>
-                  <span className="strip-mark" aria-hidden="true">
-                    {complete && <CheckIcon />}
-                  </span>
+                  <span className="strip-weekday">{entry?.weekday ?? "Soon"}</span>
+                  <span className="strip-date">{entry?.shortDate ?? "\u00a0"}</span>
+                  {complete && (
+                    <span className="strip-mark" aria-hidden="true">
+                      <CheckIcon />
+                    </span>
+                  )}
                 </button>
               </li>
             );

@@ -1,17 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type TouchEvent,
+  type UIEvent,
+  type WheelEvent,
+} from "react";
 import { emptyProgress, planDays } from "../../lib/progress/progress";
 import { completeSession, useProgress } from "../progress/use-progress";
 import { usePassage } from "../session/use-passage";
-import { CloseIcon } from "./icons";
+import { ChevronIcon, CloseIcon } from "./icons";
 import { PassageCard } from "./passage-card";
-import type { DayContent } from "./plans";
+import { DAY_SECTIONS, type DayContent } from "./plans";
 import { ProgressRing } from "./progress-ring";
 import "./plan.css";
 
 const DEVOTIONAL_PLACEHOLDER = "A short devotional for this day is coming soon.";
+
+/** The completion page comes after the five sections. */
+const DONE = DAY_SECTIONS.length;
+/** How far a finger must pull past the end (or top) of a page to turn it, in px. */
+const PULL_DISTANCE = 80;
+/** The same for a mouse wheel or trackpad, in px of scrolling past the end. */
+const WHEEL_DISTANCE = 240;
+/** Wheel events further apart than this start a new gesture. */
+const WHEEL_GAP_MS = 250;
+/** Matches the page animations in plan.css. */
+const TURN_MS = 450;
+
+type Direction = "next" | "prev";
+type Pull = { direction: Direction; amount: number } | null;
+
+function atTop(page: HTMLElement): boolean {
+  return page.scrollTop <= 1;
+}
+
+function atEnd(page: HTMLElement): boolean {
+  return page.scrollTop + page.clientHeight >= page.scrollHeight - 2;
+}
+
+/**
+ * How far through this page the reader has scrolled, 0 to 1. A page with
+ * nothing to scroll counts as just begun, so the ring only fills completely on
+ * the completion page.
+ */
+function scrolledWithin(page: HTMLElement): number {
+  const room = page.scrollHeight - page.clientHeight;
+  if (room <= 0) return 0;
+  return Math.min(1, Math.max(0, page.scrollTop / room));
+}
 
 // Plan text separates paragraphs with a blank line.
 function Paragraphs({ text, className }: { text: string; className?: string }) {
@@ -22,22 +64,13 @@ function Paragraphs({ text, className }: { text: string; className?: string }) {
   ));
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  const id = `section-${title.toLowerCase().replace(/\W+/g, "-")}`;
-  return (
-    <section className="reader-section card" aria-labelledby={id}>
-      <h2 id={id} className="section-title">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 /**
- * One day of a plan as a single quiet scroll: Devotional thought, Read,
- * Meditate, Pray and Rest, then the completion screen. Reaching the completion
- * screen marks the day complete. Later days can't be opened early.
+ * One day of a plan as a set of full-screen pages, like the YouVersion plan
+ * reader: Devotional thought, Read, Meditate, Pray, Rest, then the completion
+ * page. The reader scrolls within a page; a clear pull past its end (or a tap
+ * on the hint there) turns to the next page, and a pull down at its top goes
+ * back. Reaching the completion page marks the day complete. Later days can't
+ * be opened early.
  */
 export function DayReader({
   planId,
@@ -64,25 +97,105 @@ export function DayReader({
   // Asked for once the day opens, so the passage is ready when the card opens.
   const { state: passage, retry } = usePassage(content.reference, open);
 
-  // Reaching the completion screen completes the day, even if the app is
-  // closed right after.
-  const finish = useRef<HTMLElement>(null);
-  const [reached, setReached] = useState(false);
-  useEffect(() => {
-    const target = finish.current;
-    if (!open || !target) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        completeSession(planId, content.id);
-        setReached(true);
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [open, planId, content.id]);
+  const [page, setPage] = useState(0);
+  const [turn, setTurn] = useState<{ from: number; direction: Direction } | null>(null);
+  const [within, setWithin] = useState(0);
+  const [pull, setPull] = useState<Pull>(null);
+
+  const pages = useRef<(HTMLDivElement | null)[]>([]);
+  const headings = useRef<(HTMLHeadingElement | null)[]>([]);
+  const turningUntil = useRef(0);
+  const turnTimer = useRef(0);
+  const touch = useRef<{ y: number; top: boolean; end: boolean } | null>(null);
+  const pullNow = useRef<Pull>(null);
+  const wheel = useRef({ last: 0, fromTop: false, fromEnd: false, sum: 0 });
+
+  useEffect(() => () => window.clearTimeout(turnTimer.current), []);
+
+  const goTo = (to: number) => {
+    if (to < 0 || to > DONE || to === page) return;
+    // One page at a time: ignore anything that arrives while a page is turning.
+    const now = performance.now();
+    if (now < turningUntil.current) return;
+    turningUntil.current = now + TURN_MS + 150;
+
+    const direction: Direction = to > page ? "next" : "prev";
+    // Forward starts at the top of the new page; back returns to the end of the
+    // page the reader just finished.
+    const target = pages.current[to];
+    if (target) target.scrollTop = direction === "next" ? 0 : target.scrollHeight;
+
+    setTurn({ from: page, direction });
+    setPage(to);
+    setWithin(target ? scrolledWithin(target) : 0);
+    pullNow.current = null;
+    setPull(null);
+    // Reaching the completion page completes the day, even if the app is closed right after.
+    if (to === DONE) completeSession(planId, content.id);
+    // A short tick where the browser can vibrate (Android). iPhone web apps
+    // can't; see docs/decisions.md (T36).
+    if ("vibrate" in navigator) navigator.vibrate(10);
+
+    window.clearTimeout(turnTimer.current);
+    turnTimer.current = window.setTimeout(() => setTurn(null), TURN_MS);
+    requestAnimationFrame(() => headings.current[to]?.focus({ preventScroll: true }));
+  };
+
+  const onScroll = (index: number, event: UIEvent<HTMLDivElement>) => {
+    if (index !== page) return;
+    setWithin(scrolledWithin(event.currentTarget));
+  };
+
+  // A pull only counts when the finger went down with the page already at its
+  // end (or top), so a fast scroll that runs into the end, or iOS's rubber-band
+  // bounce, never turns the page by itself.
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const target = event.currentTarget;
+    touch.current = { y: event.touches[0].clientY, top: atTop(target), end: atEnd(target) };
+  };
+
+  const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touch.current;
+    if (!start || event.touches.length !== 1) return;
+    const moved = event.touches[0].clientY - start.y;
+    let next: Pull = null;
+    if (start.end && moved < 0 && page < DONE) next = { direction: "next", amount: -moved };
+    else if (start.top && moved > 0 && page > 0) next = { direction: "prev", amount: moved };
+    if (next === null && pullNow.current === null) return;
+    pullNow.current = next;
+    setPull(next);
+  };
+
+  const onTouchEnd = () => {
+    const done = pullNow.current;
+    touch.current = null;
+    pullNow.current = null;
+    setPull(null);
+    if (done && done.amount >= PULL_DISTANCE) goTo(done.direction === "next" ? page + 1 : page - 1);
+  };
+
+  // Mouse wheels and trackpads: the same rule, so momentum scrolling that runs
+  // into the end of a page doesn't turn it.
+  const onWheel = (event: WheelEvent<HTMLDivElement>) => {
+    const target = event.currentTarget;
+    const state = wheel.current;
+    const now = performance.now();
+    if (now - state.last > WHEEL_GAP_MS) {
+      state.fromTop = atTop(target);
+      state.fromEnd = atEnd(target);
+      state.sum = 0;
+    }
+    state.last = now;
+    const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    if (delta > 0 && state.fromEnd && atEnd(target) && page < DONE) state.sum += delta;
+    else if (delta < 0 && state.fromTop && atTop(target) && page > 0) state.sum += delta;
+    else return;
+    if (Math.abs(state.sum) < WHEEL_DISTANCE) return;
+    const to = state.sum > 0 ? page + 1 : page - 1;
+    state.fromTop = state.fromEnd = false;
+    state.sum = 0;
+    goTo(to);
+  };
 
   if (progress === null) return <main className="screen plan-screen" />;
 
@@ -102,93 +215,202 @@ export function DayReader({
     );
   }
 
+  const sections: ReactNode[] = [
+    content.devotional ? (
+      <Paragraphs key="devotional" text={content.devotional} />
+    ) : (
+      <p key="devotional" className="soft">
+        {DEVOTIONAL_PLACEHOLDER}
+      </p>
+    ),
+    <>
+      <h3 className="part">Opening prayer</h3>
+      <Paragraphs text={content.openingPrayer} className="prayer" />
+      <PassageCard reference={content.reference} state={passage} onRetry={retry} />
+    </>,
+    <Paragraphs key="meditate" text={content.meditationPrompt} />,
+    <>
+      <h3 className="part">Closing prayer</h3>
+      <Paragraphs text={content.closingPrayer} className="prayer" />
+      <div className="invitation">
+        <Paragraphs text={content.furtherInvitation} />
+      </div>
+    </>,
+    <>
+      <p className="soft">Stay here a little while in quiet. There is nothing to do.</p>
+      <p className="soft rest-breath">When you are ready, go on.</p>
+    </>,
+  ];
+
+  const pageClass = (index: number) => {
+    if (index === page) return turn ? `reader-page current enter-${turn.direction}` : "reader-page current";
+    if (turn && index === turn.from) return `reader-page leave-${turn.direction}`;
+    return "reader-page";
+  };
+
+  const pullStrength = pull ? Math.min(1, pull.amount / PULL_DISTANCE) : 0;
+  const pullReady = pull !== null && pull.amount >= PULL_DISTANCE;
+  // "Continue to Meditate" on the sections, "Finish Day 1" on Rest.
+  const hintText = (index: number, ready: boolean) => {
+    const last = index + 1 === DONE;
+    if (ready) return `Release to ${last ? `finish Day ${content.day}` : `go to ${DAY_SECTIONS[index + 1]}`}`;
+    return last ? `Finish Day ${content.day}` : `Continue to ${DAY_SECTIONS[index + 1]}`;
+  };
+
+  const heading = (index: number, text: string, className: string) => (
+    <h2
+      ref={(element) => {
+        headings.current[index] = element;
+      }}
+      tabIndex={-1}
+      className={className}
+    >
+      {text}
+    </h2>
+  );
+
   return (
-    <main className="screen plan-screen reader">
-      <header className="reader-head">
-        <Link className="reader-close" href={planHref} aria-label={`Close, back to ${planTitle}`}>
-          <CloseIcon />
-        </Link>
-        <p className="plan-day-of">
-          Day {content.day} of {days.length} · {content.dateLabel}
-        </p>
-        <h1 className="reader-title">{content.sceneTitle}</h1>
-        <p className="plan-day-ref">{content.reference}</p>
-      </header>
+    <main className="reader-shell">
+      <h1 className="visually-hidden">
+        {content.sceneTitle}, Day {content.day} of {days.length}
+      </h1>
 
-      <Section title="Devotional thought">
-        {content.devotional ? (
-          <Paragraphs text={content.devotional} />
-        ) : (
-          <p className="soft">{DEVOTIONAL_PLACEHOLDER}</p>
-        )}
-      </Section>
+      <Link className="reader-close" href={planHref} aria-label={`Close, back to ${planTitle}`}>
+        <CloseIcon />
+      </Link>
 
-      <Section title="Read">
-        <h3 className="part">Opening prayer</h3>
-        <Paragraphs text={content.openingPrayer} className="prayer" />
-        <PassageCard reference={content.reference} state={passage} onRetry={retry} />
-      </Section>
-
-      <Section title="Meditate">
-        <Paragraphs text={content.meditationPrompt} />
-      </Section>
-
-      <Section title="Pray">
-        <h3 className="part">Closing prayer</h3>
-        <Paragraphs text={content.closingPrayer} className="prayer" />
-        <div className="invitation">
-          <Paragraphs text={content.furtherInvitation} />
+      {pull?.direction === "prev" && page > 0 && (
+        <div
+          className={pullReady ? "pull-back ready" : "pull-back"}
+          style={{ "--pull": pullStrength } as CSSProperties}
+          aria-hidden="true"
+        >
+          <span className="pull-back-arrow">
+            <ChevronIcon />
+          </span>
+          {pullReady ? "Release to go back to" : "Back to"} {DAY_SECTIONS[page - 1]}
         </div>
-      </Section>
+      )}
 
-      <Section title="Rest">
-        <p className="soft">Stay here a little while in quiet. There is nothing to do.</p>
-        <p className="soft rest-breath">When you are ready, go on.</p>
-      </Section>
+      {DAY_SECTIONS.map((title, index) => {
+        const pulling = index === page && pull?.direction === "next";
+        return (
+          <div
+            key={title}
+            ref={(element) => {
+              pages.current[index] = element;
+            }}
+            className={pageClass(index)}
+            inert={index !== page}
+            onScroll={(event) => onScroll(index, event)}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+            onTouchCancel={onTouchEnd}
+            onWheel={onWheel}
+          >
+            <div className="reader-page-inner">
+              <header className="reader-page-head">
+                {index > 0 && (
+                  // For keyboards and screen readers; touch readers pull down instead.
+                  <button
+                    type="button"
+                    className="visually-hidden focusable"
+                    onClick={() => goTo(index - 1)}
+                  >
+                    Back to {DAY_SECTIONS[index - 1]}
+                  </button>
+                )}
+                <p className="plan-day-of">
+                  Day {content.day} · {content.sceneTitle}
+                </p>
+                {heading(index, title, "reader-title")}
+              </header>
 
-      <section className="reader-done" ref={finish} aria-labelledby="day-done-title">
-        <h2 id="day-done-title" className="reader-title" role={reached ? "status" : undefined}>
-          Day {content.day} complete
-        </h2>
-        <p className="soft">Thank you for spending this time.</p>
-        {following === null ? (
-          <>
-            <p>
-              You have prayed all {days.length} days of {planTitle}. You can pray any
-              of them again.
-            </p>
-            <Link className="start-reading" href={planHref}>
-              Back to {planTitle}
-            </Link>
-          </>
-        ) : following.sessionId === null ? (
-          <>
-            <p className="soft">Day {following.day} is not ready yet. Please come back soon.</p>
-            <Link className="start-reading" href={planHref}>
-              Back to {planTitle}
-            </Link>
-          </>
-        ) : (
-          <>
-            <Link
-              className="start-reading"
-              href={`/plan/${planId}/day/${following.day}`}
-              // Day N+1 opens once this day is complete.
-              aria-disabled={following.status === "upcoming" || undefined}
-              onClick={(event) => {
-                if (following.status === "upcoming") event.preventDefault();
-              }}
-            >
-              Continue to Day {following.day}
-            </Link>
-            <Link className="link-quiet" href={planHref}>
-              Back to {planTitle}
-            </Link>
-          </>
-        )}
-      </section>
+              <div className="reader-page-body">{sections[index]}</div>
 
-      <ProgressRing complete={reached} />
+              <button
+                type="button"
+                className={pulling && pullReady ? "continue-hint ready" : "continue-hint"}
+                style={{ "--pull": pulling ? pullStrength : 0 } as CSSProperties}
+                onClick={() => goTo(index + 1)}
+              >
+                <span className="continue-arrow" aria-hidden="true">
+                  <ChevronIcon />
+                </span>
+                <span className="continue-text">
+                  {hintText(index, pulling && pullReady)}
+                </span>
+                <span className="continue-how" aria-hidden="true">
+                  Pull up or tap
+                </span>
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
+      <div
+        ref={(element) => {
+          pages.current[DONE] = element;
+        }}
+        className={pageClass(DONE)}
+        inert={DONE !== page}
+        onScroll={(event) => onScroll(DONE, event)}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+        onWheel={onWheel}
+      >
+        <div className="reader-page-inner reader-done">
+          {heading(DONE, `Day ${content.day} complete`, "reader-title")}
+          <p className="soft">Thank you for spending this time.</p>
+          {following === null ? (
+            <>
+              <p>
+                You have prayed all {days.length} days of {planTitle}. You can pray any of
+                them again.
+              </p>
+              <Link className="start-reading" href={planHref}>
+                Back to {planTitle}
+              </Link>
+            </>
+          ) : following.sessionId === null ? (
+            <>
+              <p className="soft">Day {following.day} is not ready yet. Please come back soon.</p>
+              <Link className="start-reading" href={planHref}>
+                Back to {planTitle}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                className="start-reading"
+                href={`/plan/${planId}/day/${following.day}`}
+                // Day N+1 opens once this day is complete.
+                aria-disabled={following.status === "upcoming" || undefined}
+                onClick={(event) => {
+                  if (following.status === "upcoming") event.preventDefault();
+                }}
+              >
+                Continue to Day {following.day}
+              </Link>
+              <Link className="link-quiet" href={planHref}>
+                Back to {planTitle}
+              </Link>
+            </>
+          )}
+          <button type="button" className="visually-hidden focusable" onClick={() => goTo(DONE - 1)}>
+            Back to {DAY_SECTIONS[DONE - 1]}
+          </button>
+        </div>
+      </div>
+
+      <ProgressRing
+        value={page === DONE ? 1 : (page + within) / DONE}
+        complete={page === DONE}
+      />
     </main>
   );
 }

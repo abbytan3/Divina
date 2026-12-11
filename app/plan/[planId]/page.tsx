@@ -28,9 +28,11 @@ export default async function Page({ params }: Params) {
         planId={plan.id}
         title={plan.title}
         totalDays={plan.totalDays}
-        days={plan.days.map(({ id, day, dateLabel, sceneTitle, reference }) => ({
+        days={plan.days.map(({ id, day, weekday, shortDate, dateLabel, sceneTitle, reference }) => ({
           id,
           day,
+          weekday,
+          shortDate,
           dateLabel,
           sceneTitle,
           reference,

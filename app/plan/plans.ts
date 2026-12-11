@@ -5,7 +5,11 @@ export type DayContent = {
   /** The stable session id, e.g. "christmas-week-01". Progress is keyed by it. */
   id: string;
   day: number;
-  /** e.g. "Mon 21 Dec", worked out on the server so it never differs on the device. */
+  /** e.g. "Friday". Worked out on the server so it never differs on the device. */
+  weekday: string;
+  /** e.g. "25th Dec". */
+  shortDate: string;
+  /** e.g. "Friday 25th Dec". */
   dateLabel: string;
   sceneTitle: string;
   reference: string;
@@ -25,15 +29,27 @@ export type PlanContent = {
   days: DayContent[];
 };
 
-const DATE_LABEL = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function dateLabel(date: string): string {
-  return DATE_LABEL.format(new Date(`${date}T00:00:00Z`)).replace(",", "");
+/** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 22nd, 23rd, 31st… */
+export function ordinal(day: number): string {
+  const lastTwo = day % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${day}th`;
+  const suffix = ["th", "st", "nd", "rd"][day % 10] ?? "th";
+  return `${day}${suffix}`;
+}
+
+/**
+ * Reads a plan date (YYYY-MM-DD, already checked by validatePlan) as a
+ * calendar day. Worked out in UTC from the numbers themselves, so no time zone
+ * can move it to the day before or after.
+ */
+export function describeDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  const shortDate = `${ordinal(day)} ${MONTHS[month - 1]}`;
+  return { weekday, shortDate, dateLabel: `${weekday} ${shortDate}` };
 }
 
 /** The ids of every plan with a plan page. Only Christmas Week for now. */
@@ -52,7 +68,7 @@ export function findPlan(planId: string): PlanContent | null {
     days: plan.sessions.map((session) => ({
       id: session.id,
       day: session.day,
-      dateLabel: dateLabel(session.date),
+      ...describeDate(session.date),
       sceneTitle: session.sceneTitle,
       reference: session.passage,
       devotional: session.devotional === undefined ? null : planText(session.devotional),

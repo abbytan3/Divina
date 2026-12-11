@@ -6,7 +6,7 @@ import { REVIEW_STATUSES, TRANSLATIONS } from "./types.ts";
 const PLAN_FIELDS = ["id", "title", "sessions"];
 const TEXT_FIELDS = ["openingPrayer", "meditationPrompt", "closingPrayer", "furtherInvitation"];
 const SESSION_FIELDS = [
-  "id", "day", "date", "passage", "sceneTitle", ...TEXT_FIELDS,
+  "id", "day", "date", "passage", "sceneTitle", "devotional", ...TEXT_FIELDS,
   "optionalNotes", "linkedVerses", "reviewStatus",
 ];
 
@@ -95,6 +95,9 @@ export function validatePlan(plan: unknown): string[] {
       if (!isPlanText(session[field])) {
         fail(`${field} must be text, or text for both esv and nlt`);
       }
+    }
+    if (session.devotional !== undefined && !isPlanText(session.devotional)) {
+      fail("devotional must be text, or text for both esv and nlt, or be left out");
     }
     if (session.optionalNotes !== undefined && !isPlanText(session.optionalNotes)) {
       fail("optionalNotes must be left out, be text, or be text for both esv and nlt");

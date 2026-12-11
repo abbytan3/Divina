@@ -1,0 +1,445 @@
+/* The plan page (/plan/<id>) and the day reader (/plan/<id>/day/<n>).
+   Colours come only from the variables in globals.css, so a theme change there
+   recolours these pages too. */
+
+.plan-screen {
+  align-items: stretch;
+  gap: 2rem;
+  text-align: left;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A soft, rounded card, a shade off the page colour. */
+.card {
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 1.5rem;
+}
+
+.soft,
+.plan-note {
+  color: var(--ink-soft);
+}
+
+.soft {
+  font-style: italic;
+}
+
+.plan-note {
+  font-size: 0.875rem;
+}
+
+/* ---- Plan page ---- */
+
+.plan-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}
+
+.plan-greeting {
+  color: var(--ink-soft);
+}
+
+.plan-title {
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.plan-meta,
+.plan-day-of {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.plan-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* The strip of days scrolls sideways, edge to edge of the screen. */
+.day-strip {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0 calc(-1 * var(--gutter-right)) 0 calc(-1 * var(--gutter-left));
+  padding: 0.25rem var(--gutter-right) 0.5rem var(--gutter-left);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--gutter-right) 0 var(--gutter-left);
+  scrollbar-width: none;
+}
+
+.day-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day-strip li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.strip-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 4.75rem;
+  min-height: 44px;
+  padding: 0.75rem 0.25rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.strip-day[aria-pressed="true"] {
+  border: 2px solid var(--ink);
+  /* Keeps the size the same with the thicker border. */
+  padding: calc(0.75rem - 1px) calc(0.25rem - 1px);
+}
+
+.strip-day:disabled {
+  cursor: default;
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.strip-day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.strip-name {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.strip-date {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.strip-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.875rem;
+}
+
+.strip-complete .strip-mark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.plan-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.plan-day-title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.plan-day-ref {
+  color: var(--ink-soft);
+}
+
+.plan-checklist {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  list-style: none;
+}
+
+.plan-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3rem;
+}
+
+.plan-checklist li + li {
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.check-mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.875rem;
+}
+
+.check-done .check-mark {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.start-reading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  margin-top: 1rem;
+  padding: 0.5rem 2rem;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--paper);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.start-reading:active {
+  opacity: 0.85;
+}
+
+.start-reading[aria-disabled="true"] {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.start-reading:focus-visible,
+.link-quiet:focus-visible,
+.reader-close:focus-visible,
+.passage-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.link-quiet {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- Day reader ---- */
+
+.reader {
+  /* Room to pause between sections, and space so the ring never covers the end. */
+  gap: 3.5rem;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+
+.reader-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reader-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem 0 1rem -0.75rem;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.reader-title {
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  outline: none;
+}
+
+.reader-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem;
+  line-height: 1.75;
+}
+
+.section-title {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.reader-section .part {
+  margin-top: 0;
+}
+
+.invitation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.rest-breath {
+  margin-top: 4rem;
+}
+
+/* The passage card: the reference until opened, then the text in place. */
+.passage-card {
+  margin-top: 0.5rem;
+  background: var(--paper);
+  border-radius: 1.25rem;
+}
+
+.passage-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border: 0;
+  border-radius: 1.25rem;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.passage-toggle-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.passage-ref {
+  font-size: 1.125rem;
+}
+
+.passage-action {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.passage-chevron {
+  flex: none;
+  display: flex;
+  transition: transform 0.2s ease;
+}
+
+.passage-card.open .passage-chevron {
+  transform: rotate(180deg);
+}
+
+.passage-panel {
+  padding: 0 1.25rem 1.25rem;
+}
+
+.passage-panel .passage {
+  margin-top: 0;
+}
+
+/* The end of the day. */
+.reader-done {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 70dvh;
+  text-align: center;
+}
+
+.reader-done .start-reading {
+  align-self: stretch;
+}
+
+.reader-locked {
+  justify-content: center;
+}
+
+/* The ring sits where a play button would, clear of the home indicator. */
+.progress-ring {
+  position: fixed;
+  right: calc(env(safe-area-inset-right) + 1.25rem);
+  bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 15%, transparent);
+  pointer-events: none;
+}
+
+.progress-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track,
+.ring-fill {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ring-track {
+  stroke: var(--line);
+}
+
+.ring-fill {
+  stroke: var(--ink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s linear;
+}
+
+.ring-check {
+  display: flex;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-fill,
+  .passage-chevron {
+    transition: none;
+  }
+}

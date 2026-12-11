@@ -1,0 +1,32 @@
+{
+  "id": "fixture-out-of-order",
+  "title": "Fixture: dates out of order",
+  "sessions": [
+    {
+      "id": "fixture-out-of-order-01",
+      "day": 1,
+      "date": "2026-12-01",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "A first scene",
+      "openingPrayer": "Quiet my heart.",
+      "meditationPrompt": "Read it slowly.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-out-of-order-02",
+      "day": 2,
+      "date": "2026-11-30",
+      "passage": "Psalm 23",
+      "sceneTitle": "A second scene",
+      "openingPrayer": "Lord, be with me.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    }
+  ]
+}

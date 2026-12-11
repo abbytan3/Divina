@@ -1,0 +1,6 @@
+{
+  "expect": "fail",
+  "plan": "fixture-incomplete",
+  "category": "incomplete",
+  "detail": "has 6 sessions; expected 7"
+}

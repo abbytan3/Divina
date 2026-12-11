@@ -1,9 +1,10 @@
 // Build check for the plans listed in content/included-plans.json.
 //
 // Only listed plans are checked, so a Draft plan that is not listed never fails a
-// build. For each listed plan this fails if a session is not Approved, days or
-// dates are out of order, ids are not unique or well-formed, required text is
-// missing, or a passage or linked verse cannot be read by parseReference.
+// build. For each listed plan this fails if the plan does not have the number of
+// sessions its list entry gives, a session is not Approved, days or dates are out
+// of order, ids are not unique or well-formed, required text is missing, or a
+// passage or linked verse cannot be read by parseReference.
 //
 //   node scripts/check-plans.mjs              check the listed plans in this repo
 //   node scripts/check-plans.mjs --root DIR   check a folder laid out like this repo
@@ -72,14 +73,21 @@ async function readIncludedList(root) {
   const valid =
     isObject(list) &&
     Array.isArray(list.plans) &&
-    list.plans.every((id) => typeof id === "string" && ID_PATTERN.test(id)) &&
-    new Set(list.plans).size === list.plans.length;
+    list.plans.every(
+      (entry) =>
+        isObject(entry) &&
+        typeof entry.id === "string" &&
+        ID_PATTERN.test(entry.id) &&
+        Number.isInteger(entry.sessions) &&
+        entry.sessions >= 1,
+    ) &&
+    new Set(list.plans.map((entry) => entry.id)).size === list.plans.length;
   if (!valid) {
     return {
       plans: [],
       problems: [
         listProblem(
-          `must look like {"plans": ["christmas-week"]}, with each plan id once, written as its file name without .json`,
+          `must look like {"plans": [{"id": "christmas-week", "sessions": 7}]}, with each id once, written as its file name without .json, and "sessions" the number of sessions the whole plan must have`,
         ),
       ],
     };
@@ -87,7 +95,8 @@ async function readIncludedList(root) {
   return { plans: list.plans, problems: [] };
 }
 
-async function checkPlan(root, planId, lib) {
+// entry is one item from content/included-plans.json: { id, sessions }.
+async function checkPlan(root, { id: planId, sessions: expectedCount }, lib) {
   const problems = [];
   const fail = (session, category, detail) =>
     problems.push({ plan: planId, session, category, detail });
@@ -107,6 +116,14 @@ async function checkPlan(root, planId, lib) {
   }
 
   const sessions = Array.isArray(plan?.sessions) ? plan.sessions : [];
+  if (sessions.length !== expectedCount) {
+    const count = (n) => `${n} session${n === 1 ? "" : "s"}`;
+    fail(
+      null,
+      "incomplete",
+      `has ${count(sessions.length)}; expected ${count(expectedCount)}, as set in ${LIST_PATH}`,
+    );
+  }
   const labels = sessions.map((session, index) =>
     typeof session?.id === "string" && session.id !== "" ? session.id : `#${index + 1}`,
   );
@@ -140,8 +157,8 @@ async function checkPlan(root, planId, lib) {
 async function checkRoot(root, lib) {
   const list = await readIncludedList(root);
   const problems = [...list.problems];
-  for (const planId of list.plans) {
-    problems.push(...(await checkPlan(root, planId, lib)));
+  for (const entry of list.plans) {
+    problems.push(...(await checkPlan(root, entry, lib)));
   }
   return { plans: list.plans, problems };
 }
@@ -160,7 +177,7 @@ function printResult(result) {
     console.log(`Plan check passed: no plans are listed in ${LIST_PATH}, so nothing was checked.`);
     return;
   }
-  for (const planId of result.plans) {
+  for (const { id: planId } of result.plans) {
     const mine = result.problems.filter((problem) => problem.plan === planId);
     if (mine.length === 0) console.log(`ok    plan "${planId}" passes every check`);
     for (const problem of mine) console.log(`FAIL  ${describe(problem)}`);

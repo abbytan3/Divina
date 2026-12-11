@@ -1,0 +1,84 @@
+{
+  "id": "fixture-incomplete",
+  "title": "Fixture: six of seven sessions",
+  "sessions": [
+    {
+      "id": "fixture-incomplete-01",
+      "day": 1,
+      "date": "2026-12-01",
+      "passage": "Luke 1:26-38",
+      "sceneTitle": "Day one",
+      "openingPrayer": "Quiet my heart.",
+      "meditationPrompt": "Read it slowly.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-incomplete-02",
+      "day": 2,
+      "date": "2026-12-02",
+      "passage": "Psalm 23",
+      "sceneTitle": "Day two",
+      "openingPrayer": "Lord, be with me.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-incomplete-03",
+      "day": 3,
+      "date": "2026-12-03",
+      "passage": "Isaiah 7:14",
+      "sceneTitle": "Day three",
+      "openingPrayer": "Open my eyes.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-incomplete-04",
+      "day": 4,
+      "date": "2026-12-04",
+      "passage": "Genesis 18:14",
+      "sceneTitle": "Day four",
+      "openingPrayer": "Open my eyes.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-incomplete-05",
+      "day": 5,
+      "date": "2026-12-05",
+      "passage": "2 Samuel 7:12-16",
+      "sceneTitle": "Day five",
+      "openingPrayer": "Open my eyes.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    },
+    {
+      "id": "fixture-incomplete-06",
+      "day": 6,
+      "date": "2026-12-06",
+      "passage": "Matthew 1:18-25",
+      "sceneTitle": "Day six",
+      "openingPrayer": "Open my eyes.",
+      "meditationPrompt": "Read it again.",
+      "linkedVerses": [],
+      "closingPrayer": "Amen.",
+      "furtherInvitation": "Rest here.",
+      "reviewStatus": "Approved"
+    }
+  ]
+}

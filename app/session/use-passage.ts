@@ -35,20 +35,24 @@ async function fetchPassage(reference: string): Promise<PassageText> {
   return body;
 }
 
+// Each answer remembers which reference it was for, so starting another day
+// shows "loading" rather than the previous day's passage.
+type Answer = { reference: string; state: PassageState };
+
 /**
  * Loads the passage once `enabled` turns true, then keeps it, so going back to
  * the Read step doesn't ask again. `retry` tries again after a failure.
  */
 export function usePassage(reference: string, enabled: boolean) {
-  const [state, setState] = useState<PassageState>({ status: "idle" });
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!enabled) return;
     let current = true;
     fetchPassage(reference).then(
-      (passage) => current && setState({ status: "ready", passage }),
-      () => current && setState({ status: "failed" }),
+      (passage) => current && setAnswer({ reference, state: { status: "ready", passage } }),
+      () => current && setAnswer({ reference, state: { status: "failed" } }),
     );
     return () => {
       current = false;
@@ -56,12 +60,17 @@ export function usePassage(reference: string, enabled: boolean) {
   }, [reference, enabled, attempt]);
 
   const retry = () => {
-    setState({ status: "loading" });
+    setAnswer(null);
     setAttempt((n) => n + 1);
   };
 
-  // Until the first answer arrives an enabled hook is loading, not idle.
+  // Until the first answer for this reference arrives an enabled hook is
+  // loading, not idle.
   const shown: PassageState =
-    enabled && state.status === "idle" ? { status: "loading" } : state;
+    answer?.reference === reference
+      ? answer.state
+      : enabled
+        ? { status: "loading" }
+        : { status: "idle" };
   return { state: shown, retry };
 }

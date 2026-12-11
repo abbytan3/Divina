@@ -300,3 +300,124 @@ h1:focus {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Progress: the Continue line on Arrive and the list of days. */
+.begin-pending {
+  /* Keeps the button's space until this device's progress has been read. */
+  visibility: hidden;
+}
+
+.welcome .arrive-note {
+  margin-top: 1rem;
+  font-style: italic;
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.day {
+  border-bottom: 1px solid var(--line);
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  /* 44px is Apple's minimum touch target, whatever the text size. */
+  min-height: max(3.5rem, 44px);
+  padding: 0.625rem 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+button.day-row {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.day-row:active {
+  background: var(--line);
+}
+
+button.day-row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.day-mark {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.day-complete .day-mark {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.day-next .day-mark {
+  border: 2px solid var(--ink);
+}
+
+.day-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.day-name {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.day-title {
+  line-height: 1.35;
+}
+
+.day-status {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.day-next .day-status {
+  color: var(--ink);
+}
+
+.day-upcoming .day-title {
+  color: var(--ink-soft);
+}
+
+.day-note,
+.day-done {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}

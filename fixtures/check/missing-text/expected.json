@@ -1,0 +1,7 @@
+{
+  "expect": "fail",
+  "plan": "fixture-missing-text",
+  "session": "fixture-missing-text-01",
+  "category": "missing text",
+  "detail": "meditationPrompt must be text, or text for both esv and nlt"
+}

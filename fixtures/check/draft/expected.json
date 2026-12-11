@@ -1,0 +1,7 @@
+{
+  "expect": "fail",
+  "plan": "fixture-draft",
+  "session": "fixture-draft-02",
+  "category": "not approved",
+  "detail": "reviewStatus is \"Draft\""
+}

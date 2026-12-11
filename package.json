@@ -6,10 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-plans.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "check:plans": "node scripts/check-plans.mjs",
+    "check:fixtures": "node scripts/check-plans.mjs --fixtures"
   },
   "dependencies": {
     "next": "^16.5.1",

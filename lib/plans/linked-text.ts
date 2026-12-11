@@ -57,11 +57,11 @@ export function splitReferences(text: string, linkedVerses: readonly string[]): 
     if (last?.kind === "text") last.text += value;
     else pieces.push({ kind: "text", text: value });
   };
-  const pushReference = (words: string, reference: Reference) => {
+  const pushReference = (words: string, reference: Reference, passage: string) => {
     pieces.push({
       kind: "reference",
       text: words,
-      reference: words,
+      reference: passage,
       inList: listed.has(passageKey(reference)),
     });
   };
@@ -75,17 +75,18 @@ export function splitReferences(text: string, linkedVerses: readonly string[]): 
     if (!parsed) continue;
 
     pushText(text.slice(cursor, match.index));
-    pushReference(words, parsed);
+    pushReference(words, parsed, words);
     cursor = match.index + words.length;
 
     // Verse lists after a verse reference share its book and chapter.
     const rest = CONTINUATION.exec(text.slice(cursor));
     if (parsed.verse !== undefined && rest) {
       const numbers = rest[1];
-      const next = parseReference(`${parsed.book} ${parsed.chapter}:${numbers}`);
+      const passage = `${parsed.book} ${parsed.chapter}:${numbers}`;
+      const next = parseReference(passage);
       if (next) {
         pushText(", ");
-        pushReference(numbers, next);
+        pushReference(numbers, next, passage);
         cursor += rest[0].length;
       }
     }

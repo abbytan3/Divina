@@ -25,7 +25,7 @@ const cases: [string, () => void][] = [
     "a verse list stays two references, not a split of the numbers",
     () => {
       const pieces = splitReferences("Isaiah 9:2, 6-7 is the text.", ["Isaiah 9:2", "Isaiah 9:6-7"]);
-      assert.deepEqual(refs(pieces), ["Isaiah 9:2", "6-7"]);
+      assert.deepEqual(refs(pieces), ["Isaiah 9:2", "Isaiah 9:6-7"]);
       const second = pieces.find((p) => p.kind === "reference" && p.text === "6-7");
       assert.ok(second && second.kind === "reference" && second.inList);
     },

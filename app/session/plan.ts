@@ -1,15 +1,21 @@
 import christmasWeek from "../../content/plans/christmas-week.json";
 import { textFor } from "../../lib/plans/text.ts";
-import type { Plan, PlanText, Session } from "../../lib/plans/types.ts";
+import type { Plan, PlanText } from "../../lib/plans/types.ts";
 import { validatePlan } from "../../lib/plans/validate.ts";
 
-/** Day 1 of the Christmas Week plan, checked against the plan format. */
-export function loadFirstSession(): Session {
+/**
+ * Christmas Week runs seven days. The plan file holds only the sessions written
+ * so far, so the length lives here rather than being counted from the file.
+ */
+export const PLAN_DAYS = 7;
+
+/** The Christmas Week plan, checked against the plan format. */
+export function loadPlan(): Plan {
   const errors = validatePlan(christmasWeek);
   if (errors.length > 0) {
     throw new Error(`christmas-week.json is not a valid plan:\n${errors.join("\n")}`);
   }
-  return (christmasWeek as Plan).sessions[0];
+  return christmasWeek as Plan;
 }
 
 /** Picks the ESV wording for now; the translation switch is a later task. */

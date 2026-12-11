@@ -1,12 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  emptyProgress,
+  nextDay,
+  planDays,
+} from "../../lib/progress/progress";
+import { PlanView } from "../progress/plan-view";
+import { completeSession, useProgress } from "../progress/use-progress";
 import { TextSizeSetting } from "../text-size-setting";
 import { PassageView } from "./passage-view";
 import { STAGES, type StageId } from "./stages";
 import { usePassage } from "./use-passage";
 
 export type SessionContent = {
+  /** The stable session id, e.g. "christmas-week-01". Progress is keyed by it. */
+  id: string;
+  day: number;
   sceneTitle: string;
   reference: string;
   openingPrayer: string;
@@ -26,10 +36,40 @@ function Paragraphs({ text, className }: { text: string; className?: string }) {
     ));
 }
 
-export function SessionFlow({ content }: { content: SessionContent }) {
+export function SessionFlow({
+  planId,
+  planTitle,
+  totalDays,
+  sessions,
+}: {
+  /** The plan's id, e.g. "christmas-week". Its progress is saved under it. */
+  planId: string;
+  planTitle: string;
+  totalDays: number;
+  /** In reading order; may be fewer than totalDays while the plan is written. */
+  sessions: SessionContent[];
+}) {
+  // Null until this device's progress has been read in the browser.
+  const progress = useProgress(planId);
+  const days = planDays(
+    sessions.map((session) => session.id),
+    totalDays,
+    progress ?? emptyProgress(planId),
+  );
+  const upNext = nextDay(days);
+  const nextId = upNext?.sessionId ?? null;
+
+  const [view, setView] = useState<"session" | "plan">("session");
   const [index, setIndex] = useState(0);
+  const [sessionId, setSessionId] = useState(sessions[0].id);
+  const content =
+    sessions.find((session) => session.id === sessionId) ?? sessions[0];
+
   // Asked for once the reader leaves Arrive, so opening the app costs no request.
-  const { state: passage, retry } = usePassage(content.reference, index > 0);
+  const { state: passage, retry } = usePassage(
+    content.reference,
+    view === "session" && index > 0,
+  );
   // Kept here, not in the Meditate step, so the notes survive going back and forth.
   // They are not saved anywhere yet.
   const [notes, setNotes] = useState("");
@@ -39,7 +79,7 @@ export function SessionFlow({ content }: { content: SessionContent }) {
   const stage = STAGES[index];
   const id: StageId = stage.id;
 
-  // Move focus to the new step's heading and start at the top of the page.
+  // Move focus to the new screen's heading and start at the top of the page.
   // Skipped on first load so the page doesn't steal focus when it opens.
   useEffect(() => {
     if (!started.current) {
@@ -48,10 +88,47 @@ export function SessionFlow({ content }: { content: SessionContent }) {
     }
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-  }, [index]);
+  }, [index, view, sessionId]);
 
+  const start = (id: string) => {
+    // Notes belong to one day's session.
+    if (id !== sessionId) setNotes("");
+    setSessionId(id);
+    setView("session");
+    setIndex(1);
+  };
   const back = () => setIndex((i) => Math.max(0, i - 1));
-  const next = () => setIndex((i) => Math.min(STAGES.length - 1, i + 1));
+  const next = () => {
+    const to = Math.min(STAGES.length - 1, index + 1);
+    // Reaching Finish completes the day, even if the app is closed right after.
+    if (STAGES[to].id === "finish") completeSession(planId, content.id);
+    setIndex(to);
+  };
+
+  if (view === "plan") {
+    return (
+      <main className="screen screen-steps">
+        <PlanView
+          title={planTitle}
+          days={days}
+          titles={Object.fromEntries(
+            sessions.map((session) => [session.id, session.sceneTitle]),
+          )}
+          heading={heading}
+          onStart={start}
+        />
+        <nav className="step-nav" aria-label="Plan">
+          <button
+            type="button"
+            className="nav-button"
+            onClick={() => setView("session")}
+          >
+            Back
+          </button>
+        </nav>
+      </main>
+    );
+  }
 
   return (
     <main className={id === "arrive" ? "screen" : "screen screen-steps"}>
@@ -64,14 +141,44 @@ export function SessionFlow({ content }: { content: SessionContent }) {
             A quiet space to pray with scripture. Take a breath, and begin when
             you are ready.
           </p>
-          <button type="button" className="begin" onClick={next}>
-            Begin
+          {progress === null ? (
+            // Holds the space until progress is read, so the label never
+            // shows the wrong day first.
+            <button type="button" className="begin begin-pending" disabled>
+              Continue
+            </button>
+          ) : upNext === null ? (
+            <p className="arrive-note">
+              You have prayed all {days.length} days of {planTitle}. You can
+              pray any of them again.
+            </p>
+          ) : nextId === null ? (
+            <p className="arrive-note">
+              Day {upNext.day} of {days.length} is not ready yet. Please come
+              back soon.
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="begin"
+              onClick={() => start(nextId)}
+            >
+              Continue · Day {upNext.day} of {days.length}
+            </button>
+          )}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => setView("plan")}
+          >
+            See all {days.length} days
           </button>
         </div>
       ) : (
         <div className="step">
           <p className="step-count">
-            {content.sceneTitle} · Step {index + 1} of {STAGES.length}
+            Day {content.day} · {content.sceneTitle} · Step {index + 1} of{" "}
+            {STAGES.length}
           </p>
           <h2 ref={heading} tabIndex={-1}>
             {stage.label}
@@ -118,6 +225,9 @@ export function SessionFlow({ content }: { content: SessionContent }) {
             <>
               <Paragraphs text={content.furtherInvitation} />
               <p className="pause">Thank you for spending this time.</p>
+              <p className="day-done" role="status">
+                Day {content.day} of {days.length} is complete.
+              </p>
             </>
           )}
         </div>

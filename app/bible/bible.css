@@ -1,18 +1,33 @@
 /* The Bible reader (/bible). Uses the variables, serif font and rem sizes from
    globals.css, so the text-size setting applies here too. */
 .bible {
-  --gutter-left: calc(env(safe-area-inset-left) + 1.5rem);
-  --gutter-right: calc(env(safe-area-inset-right) + 1.5rem);
+  /* The same width and gutters as a tab page (app/ui/page.css), so the shared
+     top bar lines up exactly with Home and Plans. */
+  --gutter-left: calc(env(safe-area-inset-left) + 1.25rem);
+  --gutter-right: calc(env(safe-area-inset-right) + 1.25rem);
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  max-width: 34rem;
+  max-width: 30rem;
   margin: 0 auto;
+  --page-gutter-left: var(--gutter-left);
+  --page-gutter-right: var(--gutter-right);
   /* The nav at the bottom carries the bottom padding and safe area. */
   padding: calc(env(safe-area-inset-top) + 1rem) var(--gutter-right) 0 var(--gutter-left);
 }
 
-.bible h1 {
+/* Pages with the shared top bar: the bar carries the top inset. */
+.bible:has(> .top-bar) {
+  padding-top: 0;
+}
+
+/* ESV / NLT, just below the top bar. */
+.bible-translation {
+  display: flex;
+  padding-top: 0.25rem;
+}
+
+.bible-main h1 {
   font-size: 1.75rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -98,13 +113,30 @@
 
 .bible-picker select {
   min-height: 44px;
-  padding: 0 0.5rem;
-  background: transparent;
+  /* Room on the right for the arrow below, so text never runs under it. */
+  padding: 0 2.5rem 0 0.75rem;
+  /* Our own arrow, placed 1rem in from the right edge (the browser's sits on
+     the corner). The stroke is --ink (#3b2a1e), which a CSS value can't read. */
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%233b2a1e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   /* 16px or more stops iPhone Safari zooming in when the field is focused. */
+  font-family: var(--font);
   font-size: max(1rem, 16px);
   color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bible-picker select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .bible-button {

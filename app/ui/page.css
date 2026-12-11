@@ -1,0 +1,10 @@
+/* A tab screen (Home, Plans): one column, iPhone width first, clear of the
+   notch and rounded corners in landscape. The top bar adds the top inset and
+   the tab bar's spacer the bottom one. */
+.page {
+  --page-gutter-left: calc(env(safe-area-inset-left) + 1.25rem);
+  --page-gutter-right: calc(env(safe-area-inset-right) + 1.25rem);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0 var(--page-gutter-right) 1.5rem var(--page-gutter-left);
+}

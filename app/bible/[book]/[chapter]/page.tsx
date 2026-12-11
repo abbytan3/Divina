@@ -13,6 +13,7 @@ import {
 } from "../../books";
 import { Picker } from "../../picker";
 import { readTranslation, withTranslation } from "../../translation";
+import { TopBar } from "../../../ui/top-bar";
 import { TranslationToggle } from "../../translation-toggle";
 
 type Props = {
@@ -67,15 +68,13 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <header className="bible-top">
-        <Link href="/bible" className="bible-back">
-          Bible
-        </Link>
+      <TopBar title="Bible" />
+      <div className="bible-translation">
         <TranslationToggle
           current={translation}
           hrefs={{ esv: withTranslation(path, "esv"), nlt: withTranslation(path, "nlt") }}
         />
-      </header>
+      </div>
       <main className="bible-main">
         <Picker
           key={`${book.slug}-${chapter}`}

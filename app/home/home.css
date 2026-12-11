@@ -1,0 +1,175 @@
+.home-greeting {
+  padding-top: 0.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-intro {
+  padding-top: 1.25rem;
+}
+
+.home-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.home-subheading {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.home-section {
+  margin-top: 2rem;
+}
+
+.home-section-heading {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.package-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+/* Seasonal plans scroll sideways, edge to edge, stopping on each card. */
+.plan-row {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 calc(-1 * var(--page-gutter-right)) 0 calc(-1 * var(--page-gutter-left));
+  /* Room below for the Available card's shadow, which the scroll box would clip. */
+  padding: 0.25rem var(--page-gutter-right) 1.5rem var(--page-gutter-left);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--page-gutter-left);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.plan-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* iPhone hides scrollbars, so a thin track under the row shows there is
+   more to the right. The thumb is sized and moved by scroll-row.tsx. */
+.scroll-track {
+  position: relative;
+  height: 3px;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  background: rgb(59 42 30 / 0.1);
+  border-radius: 999px;
+}
+
+.scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 30%;
+  background: rgb(59 42 30 / 0.35);
+  border-radius: inherit;
+}
+
+.plan-row > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* Cards: soft corners, a gentle tint, the title at the bottom. */
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.875rem;
+  border-radius: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.plan-card-large {
+  min-height: 10rem;
+}
+
+.plan-card-small {
+  width: 9.5rem;
+  min-height: 11rem;
+}
+
+/* The plan people can do now: a clearly stronger lift than the rest. */
+a.plan-card {
+  box-shadow:
+    0 0.75rem 1.75rem rgb(59 42 30 / 0.28),
+    0 0.125rem 0.375rem rgb(59 42 30 / 0.16);
+  touch-action: manipulation;
+  transition: transform 0.15s ease;
+}
+
+a.plan-card:active {
+  transform: scale(0.97);
+}
+
+a.plan-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.plan-card-soon {
+  cursor: default;
+}
+
+.plan-card-badge {
+  padding: 0.125rem 0.625rem;
+  background: rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.plan-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: auto;
+}
+
+.plan-card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.plan-card-large .plan-card-title {
+  font-size: 1.25rem;
+}
+
+.plan-card-detail {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  /* --ink, not --ink-soft: the tints are too dark for the softer brown. */
+  color: var(--ink);
+}
+
+.tint-clay { background: linear-gradient(150deg, #f1dcc6, #dcb894); }
+.tint-sage { background: linear-gradient(150deg, #e2e5cf, #bcc59f); }
+.tint-plum { background: linear-gradient(150deg, #ecdde2, #c9acb7); }
+.tint-sand { background: linear-gradient(150deg, #f3e6cb, #dcc493); }
+.tint-dusk { background: linear-gradient(150deg, #e2dfe8, #b0abc1); }
+.tint-rose { background: linear-gradient(150deg, #f2dbd4, #d6a99b); }
+.tint-gold { background: linear-gradient(150deg, #f6e5b9, #deb35e); }
+.tint-moss { background: linear-gradient(150deg, #dfe4cd, #aab58c); }

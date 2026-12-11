@@ -97,7 +97,7 @@ export function PlanPage({
         {reader && <p className="plan-greeting">Welcome, {firstName(reader.name)}.</p>}
         <h1 className="plan-title">{title}</h1>
         <p className="plan-meta" hidden={!loaded}>
-          {completed} of {days.length} days complete
+          {completed} of {days.length} days completed
         </p>
       </header>
 

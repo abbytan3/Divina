@@ -1,6 +1,6 @@
 import christmasWeek from "../../content/plans/christmas-week.json";
 import { textFor } from "../../lib/plans/text.ts";
-import type { Plan, PlanText } from "../../lib/plans/types.ts";
+import type { Plan, PlanText, Translation } from "../../lib/plans/types.ts";
 import { validatePlan } from "../../lib/plans/validate.ts";
 
 /**
@@ -18,7 +18,12 @@ export function loadPlan(): Plan {
   return christmasWeek as Plan;
 }
 
-/** Picks the ESV wording for now; the translation switch is a later task. */
+/** Text shared by both translations (opening prayer, further invitation, devotional). */
 export function planText(text: PlanText): string {
   return textFor(text, "esv");
+}
+
+/** The wording for each translation, so the reader can switch without a reload. */
+export function planTexts(text: PlanText): Record<Translation, string> {
+  return { esv: textFor(text, "esv"), nlt: textFor(text, "nlt") };
 }

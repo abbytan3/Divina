@@ -1,7 +1,7 @@
 "use client";
 
-import { SHORT_NOTICE } from "../../lib/bible/attribution";
 import type { Translation } from "../../lib/plans/types";
+import { ShortAttribution } from "./short-attribution";
 import { SHORT_NAME } from "./translation";
 import { useChapter } from "./use-chapter";
 
@@ -45,9 +45,7 @@ export function ChapterText({
       {state.text.split(/\n\s*\n/).map((paragraph, index) => (
         <p key={index}>{paragraph}</p>
       ))}
-      {/* The ESV API terms ask for the letters "ESV" with each quotation; this is
-          the API's own short notice, "(ESV)". NLT uses its initials the same way. */}
-      <p className="bible-mark">{SHORT_NOTICE[translation]}</p>
+      <ShortAttribution translation={translation} className="bible-credit" />
     </article>
   );
 }

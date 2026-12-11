@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Translation } from "../../../../lib/plans/types";
-import { ChapterFooter } from "../../chapter-footer";
 import { ChapterText } from "../../chapter-text";
 import {
   chapterReference,
@@ -93,7 +92,6 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           translation={translation}
         />
       </main>
-      <ChapterFooter translation={translation} />
       <nav className="bible-nav" aria-label="Chapters">
         <ChapterButton link={previousChapter(book, chapter)} label="Previous" translation={translation} />
         <ChapterButton link={nextChapter(book, chapter)} label="Next" translation={translation} />

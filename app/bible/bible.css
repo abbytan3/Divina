@@ -178,9 +178,10 @@ div.bible-quiet {
   white-space: pre-line;
 }
 
-.bible-text .bible-mark {
+.bible-text .bible-credit {
   font-size: 0.875rem;
-  letter-spacing: 0.08em;
+  line-height: 1.5;
+  white-space: normal;
   color: var(--ink-soft);
 }
 

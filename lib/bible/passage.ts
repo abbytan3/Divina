@@ -3,7 +3,7 @@
 // never returned, logged or put in an error.
 import { parseReference, type Reference } from "../plans/reference";
 import { TRANSLATIONS, type Translation } from "../plans/types";
-import { ATTRIBUTION } from "./attribution";
+import { SHORT_NOTICE } from "./attribution";
 import { fetchEsvPassage } from "./esv";
 import { PassageError } from "./errors";
 import { fetchNltPassage } from "./nlt";
@@ -14,7 +14,10 @@ export type PassageResponse = {
   translation: Translation;
   /** Plain text, paragraphs separated by a blank line. */
   text: string;
-  /** Copyright notice the publisher requires next to the text. */
+  /**
+   * The short credit to show with the text: "ESV" or "NLT". Pages also link to
+   * the full notice on /bible/copyright/<translation> (and to www.esv.org for ESV).
+   */
   attribution: string;
 };
 
@@ -97,5 +100,5 @@ export async function getPassage({
       ? await fetchEsvPassage(query, requireKey("ESV_API_KEY"))
       : await fetchNltPassage(query, requireKey("NLT_API_KEY"));
 
-  return { reference: query, translation, text, attribution: ATTRIBUTION[translation] };
+  return { reference: query, translation, text, attribution: SHORT_NOTICE[translation] };
 }

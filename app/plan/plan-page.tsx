@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { firstName } from "../../lib/account/name";
 import { emptyProgress, nextDay, planDays, type PlanDay } from "../../lib/progress/progress";
 import { useReader } from "../account/reader-store";
@@ -19,6 +19,23 @@ type DaySummary = Pick<
 // wait their turn, and a day not written yet can't be opened at all (T16).
 function canOpen(day: PlanDay): boolean {
   return day.sessionId !== null && day.status !== "upcoming";
+}
+
+// The day in ?day=…, or null. The server has no address, so it reads null.
+function subscribeAddress(listener: () => void) {
+  window.addEventListener("popstate", listener);
+  return () => window.removeEventListener("popstate", listener);
+}
+
+function useAskedDay(): number | null {
+  return useSyncExternalStore(
+    subscribeAddress,
+    () => {
+      const day = Number(new URLSearchParams(window.location.search).get("day"));
+      return Number.isInteger(day) && day > 0 ? day : null;
+    },
+    () => null,
+  );
 }
 
 /**
@@ -48,19 +65,30 @@ export function PlanPage({
   const completed = days.filter((day) => day.status === "complete").length;
   const loaded = progress !== null;
 
-  // The reader's choice in the strip; until they choose, the next day (or the
-  // last day once every day is complete).
+  // A day asked for in the address (?day=3), from a button on the reader's end
+  // page. Read after the page loads, so the prerendered page still matches.
+  const asked = useAskedDay();
+  // Only a day the reader may open is honoured (T16): a locked day falls back.
+  const askedOk =
+    asked !== null && asked >= 1 && asked <= days.length && canOpen(days[asked - 1]);
+
+  // The reader's choice in the strip. Until they choose: the asked day, else
+  // the next day, or the last day once every day is complete.
   const [chosen, setChosen] = useState<number | null>(null);
-  const selected = days[(chosen ?? upNext?.day ?? days.length) - 1];
+  const startDay = askedOk ? asked : (upNext?.day ?? days.length);
+  const selected = days[(chosen ?? startDay) - 1];
   const selectedContent = content.find((day) => day.id === selected.sessionId);
 
-  // Bring the selected day into view in the strip without moving the page.
+  // Bring the selected day into view in the strip, without moving the page.
   const strip = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const list = strip.current;
     const item = list?.querySelector<HTMLElement>("[aria-pressed='true']");
     if (!list || !item) return;
-    list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
+    const listBox = list.getBoundingClientRect();
+    const itemBox = item.getBoundingClientRect();
+    const offset = itemBox.left - listBox.left - (list.clientWidth - itemBox.width) / 2;
+    list.scrollTo({ left: list.scrollLeft + offset });
   }, [selected.day, loaded]);
 
   return (

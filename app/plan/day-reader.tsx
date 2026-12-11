@@ -112,6 +112,17 @@ export function DayReader({
 
   useEffect(() => () => window.clearTimeout(turnTimer.current), []);
 
+  // The page grows and shrinks without a scroll event when the passage card
+  // opens or its text arrives, so re-measure the page then too.
+  useEffect(() => {
+    const element = pages.current[page];
+    if (!element) return;
+    const observer = new ResizeObserver(() => setWithin(scrolledWithin(element)));
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, [page, open]);
+
   const goTo = (to: number) => {
     if (to < 0 || to > DONE || to === page) return;
     // One page at a time: ignore anything that arrives while a page is turning.
@@ -131,7 +142,8 @@ export function DayReader({
     pullNow.current = null;
     setPull(null);
     // Reaching the completion page completes the day, even if the app is closed right after.
-    if (to === DONE) completeSession(planId, content.id);
+    // Only the first time through completes the day; a re-read changes nothing.
+    if (to === DONE && today.status !== "complete") completeSession(planId, content.id);
     // A short tick where the browser can vibrate (Android). iPhone web apps
     // can't; see docs/decisions.md (T36).
     if ("vibrate" in navigator) navigator.vibrate(10);
@@ -374,7 +386,7 @@ export function DayReader({
                 You have completed all {days.length} days of Divina&rsquo;s {planTitle} plan.
               </p>
               <div className="end-actions">
-                <Link className="start-reading" href={planHref}>
+                <Link className="start-reading" href={`${planHref}?day=${days.length}`}>
                   Back to {planTitle}
                 </Link>
                 <Link className="start-reading secondary" href="/">
@@ -386,7 +398,7 @@ export function DayReader({
             <>
               <p className="soft">Day {following.day} is not ready yet. Please come back soon.</p>
               <div className="end-actions">
-                <Link className="start-reading" href={planHref}>
+                <Link className="start-reading" href={`${planHref}?day=${following.day}`}>
                   Continue to Day {following.day}
                 </Link>
               </div>
@@ -394,7 +406,7 @@ export function DayReader({
           ) : (
             // Continue goes to the plan page, where Day N+1 is the current day.
             <div className="end-actions">
-              <Link className="start-reading" href={planHref}>
+              <Link className="start-reading" href={`${planHref}?day=${following.day}`}>
                 Continue to Day {following.day}
               </Link>
             </div>
@@ -407,7 +419,7 @@ export function DayReader({
 
       <ProgressRing
         value={page === DONE ? 1 : (page + within) / DONE}
-        complete={page === DONE}
+        complete={page === DONE && today.status === "complete"}
       />
     </main>
   );

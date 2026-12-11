@@ -40,7 +40,7 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  box-shadow: 0 0.75rem 2rem rgb(59 42 30 / 0.14);
+  box-shadow: 0 0.75rem 2rem var(--shadow-soft);
 }
 
 .aa-menu[hidden] {

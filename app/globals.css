@@ -4,11 +4,52 @@
   --ink: #3b2a1e;
   --ink-soft: #6b5644;
   --line: #dccdb2;
+  --track: rgb(59 42 30 / 0.1);
+  --track-thumb: rgb(59 42 30 / 0.35);
+  --shadow-strong: rgb(59 42 30 / 0.28);
+  --shadow-medium: rgb(59 42 30 / 0.16);
+  --shadow-soft: rgb(59 42 30 / 0.13);
+  --badge-bg: rgb(255 255 255 / 0.55);
+  --field-bg: rgb(255 255 255 / 0.45);
+  --tint-clay-a: #f1dcc6; --tint-clay-b: #dcb894;
+  --tint-sage-a: #e2e5cf; --tint-sage-b: #bcc59f;
+  --tint-plum-a: #ecdde2; --tint-plum-b: #c9acb7;
+  --tint-sand-a: #f3e6cb; --tint-sand-b: #dcc493;
+  --tint-dusk-a: #e2dfe8; --tint-dusk-b: #b0abc1;
+  --tint-rose-a: #f2dbd4; --tint-rose-b: #d6a99b;
+  --tint-gold-a: #f6e5b9; --tint-gold-b: #deb35e;
+  --tint-moss-a: #dfe4cd; --tint-moss-b: #aab58c;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%233b2a1e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* The one font: the system serif (New York on iPhone), so nothing to download. */
   --font: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   color-scheme: light;
   /* Every size below is in rem, so this one value scales the whole app. */
   font-size: 112.5%;
+}
+
+/* Dark set: warm brown paper, cream ink. Set by data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
+  --paper: #231a14;
+  --ink: #f1e6d2;
+  --ink-soft: #c4b29a;
+  --line: #4b3b2e;
+  color-scheme: dark;
+  --track: rgb(241 230 210 / 0.15);
+  --track-thumb: rgb(241 230 210 / 0.45);
+  --shadow-strong: rgb(0 0 0 / 0.55);
+  --shadow-medium: rgb(0 0 0 / 0.4);
+  --shadow-soft: rgb(0 0 0 / 0.4);
+  --badge-bg: rgb(0 0 0 / 0.3);
+  --field-bg: rgb(255 255 255 / 0.06);
+  --tint-clay-a: #5c4434; --tint-clay-b: #70523b;
+  --tint-sage-a: #44493a; --tint-sage-b: #566044;
+  --tint-plum-a: #503d45; --tint-plum-b: #644c58;
+  --tint-sand-a: #5a4c34; --tint-sand-b: #6e5c38;
+  --tint-dusk-a: #43404f; --tint-dusk-b: #57536b;
+  --tint-rose-a: #5a3f39; --tint-rose-b: #70493f;
+  --tint-gold-a: #65502a; --tint-gold-b: #7d6024;
+  --tint-moss-a: #434a37; --tint-moss-b: #55603f;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f1e6d2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 :root[data-text-size="small"] {

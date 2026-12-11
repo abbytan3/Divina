@@ -73,9 +73,6 @@ export function SessionFlow({
     content.reference,
     view === "session" && index > 0,
   );
-  // Kept here, not in the Meditate step, so the notes survive going back and forth.
-  // They are not saved anywhere yet.
-  const [notes, setNotes] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const started = useRef(false);
 
@@ -94,8 +91,6 @@ export function SessionFlow({
   }, [index, view, sessionId]);
 
   const start = (id: string) => {
-    // Notes belong to one day's session.
-    if (id !== sessionId) setNotes("");
     setSessionId(id);
     setView("session");
     setIndex(1);
@@ -203,15 +198,6 @@ export function SessionFlow({
           {id === "meditate" && (
             <>
               <Paragraphs text={content.meditationPrompt} />
-              <label className="notes">
-                <span>Notes (optional)</span>
-                <textarea
-                  value={notes}
-                  onChange={(event) => setNotes(event.target.value)}
-                  rows={6}
-                  placeholder="Anything you noticed or want to remember"
-                />
-              </label>
             </>
           )}
 

@@ -3,6 +3,7 @@
 import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { Serwist } from "serwist";
+import "./sw-push";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {

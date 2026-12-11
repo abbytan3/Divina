@@ -1,0 +1,90 @@
+/* Reminder settings (T41). Only the variables from globals.css. */
+.reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.reminder-label {
+  font-size: 1.0625rem;
+}
+
+.reminder-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.reminder-switch {
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.reminder-switch::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+
+.reminder-switch[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.reminder-switch[aria-checked="true"]::after {
+  background: var(--paper);
+  transform: translateX(1.25rem);
+}
+
+.reminder-switch:disabled,
+.reminder-time select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.reminder-switch:focus-visible,
+.reminder-time select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.reminder-time select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reminder-switch::after {
+    transition: none;
+  }
+}

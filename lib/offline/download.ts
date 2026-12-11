@@ -194,6 +194,27 @@ export function planVerses(plan: OfflinePlan): VerseTotals {
   return { esv: count, nlt: count };
 }
 
+// Rough size of one stored verse of plain text plus the JSON around each
+// passage, measured on real ESV and NLT answers, for "about how much space".
+const BYTES_PER_VERSE = 170;
+const BYTES_PER_PASSAGE = 300;
+
+/** About how many bytes downloading the plan takes, before it is downloaded. */
+export function estimateBytes(plan: OfflinePlan): number {
+  const passages = planKeys(plan).length;
+  const verses = planVerses(plan);
+  return Math.round(
+    (verses.esv + verses.nlt) * BYTES_PER_VERSE + passages * BYTES_PER_PASSAGE,
+  );
+}
+
+/** "about 60 KB", "about 1.2 MB": rounded so it reads as the estimate it is. */
+export function describeBytes(bytes: number): string {
+  if (bytes < 10_000) return `about ${Math.max(1, Math.round(bytes / 1000))} KB`;
+  if (bytes < 1_000_000) return `about ${Math.round(bytes / 10_000) * 10} KB`;
+  return `about ${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
 /** Stored and total passages, verse counts and approximate size for one plan. */
 export async function downloadStatusFor(
   plan: OfflinePlan,

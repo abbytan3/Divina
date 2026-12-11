@@ -4,7 +4,9 @@ import christmasWeek from "../../content/plans/christmas-week.json";
 import type { Plan } from "../plans/types.ts";
 import {
   downloadPlanFrom,
+  describeBytes,
   downloadStatusFor,
+  estimateBytes,
   planVerses,
   removeDownloadFrom,
   storedVerseTotalsFrom,
@@ -19,6 +21,8 @@ import {
 import { PASSAGE_CACHE } from "./keys.ts";
 
 export type { DownloadOptions, DownloadResult, DownloadStatus, VerseTotals };
+export { describeBytes } from "./download.ts";
+export { OFFLINE_TRANSLATIONS } from "./keys.ts";
 export { VERSE_CAP } from "./verses.ts";
 
 /** Plans that can be downloaded. Add a plan here when it ships. */
@@ -101,4 +105,25 @@ export async function removeDownload(planId: string): Promise<number> {
   } catch {
     return 0;
   }
+}
+
+/** Ids of the plans that can be downloaded. */
+export function downloadablePlanIds(): string[] {
+  return PLANS.map((plan) => plan.id);
+}
+
+/** About how many bytes the plan will take on the device; null for an unknown plan. */
+export function planSizeEstimate(planId: string): number | null {
+  const plan = PLANS.find((candidate) => candidate.id === planId);
+  return plan ? estimateBytes(plan) : null;
+}
+
+/**
+ * The status of every downloadable plan, for "My downloaded plans" and "Plans
+ * to download" (a plan is downloaded when `complete` is true, partly saved when
+ * `stored` is more than 0). Empty if storage is unavailable.
+ */
+export async function listPlanDownloads(): Promise<DownloadStatus[]> {
+  const statuses = await Promise.all(PLANS.map((plan) => downloadStatus(plan.id)));
+  return statuses.filter((status): status is DownloadStatus => status !== null);
 }

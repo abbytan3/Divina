@@ -15,9 +15,11 @@
     "check:fixtures": "node scripts/check-plans.mjs --fixtures"
   },
   "dependencies": {
+    "@types/web-push": "^3.6.4",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@serwist/turbopack": "^9.6.0",

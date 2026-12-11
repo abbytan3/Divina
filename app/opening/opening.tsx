@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Logo } from "../ui/logo";
+import { OpeningName } from "./opening-name";
 import "./opening.css";
 
 const TITLE = "Divina";
@@ -9,16 +10,21 @@ const TAGLINE =
   "Devotionals with Lectio Divina — the slow, prayerful reading of Scripture.";
 
 // Typing pace, in ms. The rest of the timeline is in opening.css and starts
-// after the tagline has finished (about 2.3s), so change both together.
+// after the tagline has finished (about 2.1s), so change both together.
 const TITLE_START = 150;
 const TITLE_STEP = 80;
 const TAGLINE_START = 800;
 const TAGLINE_STEP = 18;
 
-// How long the logo takes to reach the top bar, and the plain fade (both
-// match the CSS transitions).
-const LEAVE_MS = 650;
-const LEAVE_MS_FADE = 400;
+// Matched to the CSS transitions: the logo's flight and the plain fade.
+const FLY_MS = 650;
+const FADE_MS = 400;
+// After the name is entered, the keyboard closes and the logo settles first.
+const SETTLE_MS = 350;
+// A short beat with the logo at the centre before it moves on later launches.
+const HOLD_MS = 120;
+// If CSS animations never report (very old browsers), carry on anyway.
+const READY_FALLBACK_MS = 6_000;
 
 /**
  * Each character fades in on its own delay, so the words "type out" with CSS
@@ -44,45 +50,96 @@ function Typed({ text, start, step }: { text: string; start: number; step: numbe
 }
 
 /**
- * The opening: the name and tagline type out, slide away, and the logo fades
- * in. "Go to Home" carries the logo to its place in the Home top bar (the
- * element marked data-home-logo) and fades the cream away to reveal Home,
- * which is already rendered underneath. Under Reduce Motion, or when the name
- * screen comes first, it fades instead.
+ * The opening over Home. First launch (no name on this device): the name and
+ * tagline type out and glide away, the logo fades in, and a name field
+ * appears under it. Later launches (<html data-opening="short">, set before
+ * first paint): just the logo. Once a name is set and nothing is waiting on
+ * the reader (canLeave), the logo moves to its place in the Home top bar
+ * (data-home-logo) while the cream fades to reveal Home underneath. Under
+ * Reduce Motion, or with no top bar to land on, it simply fades.
  */
-export function Opening({ onDone }: { onDone: () => void }) {
+export function Opening({
+  askName,
+  canLeave,
+  instant,
+  initialName,
+  onSubmitName,
+  onDone,
+}: {
+  /** No name on this device; undefined until read in the browser. */
+  askName: boolean | undefined;
+  canLeave: boolean;
+  /** Shown again after the opening finished (the name was forgotten): no intro. */
+  instant: boolean;
+  initialName: string;
+  onSubmitName: (name: string) => Promise<void>;
+  onDone: () => void;
+}) {
+  const [startedInstant] = useState(instant);
+  const [ready, setReady] = useState(instant);
   const [leaving, setLeaving] = useState<"fly" | "fade" | null>(null);
+  // Once the field has been needed it stays until the opening goes.
+  const [fieldNeeded, setFieldNeeded] = useState(false);
+  if (askName === true && !fieldNeeded) setFieldNeeded(true);
+  // Until the browser has read the name, the field is in place (hidden by CSS
+  // in short mode), so the logo never jumps when it turns out to be needed.
+  const showField = fieldNeeded || askName !== false;
+
+  const logoBox = useRef<HTMLDivElement>(null);
   const mover = useRef<HTMLSpanElement>(null);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  }, [onDone]);
 
-  function goHome() {
-    if (leaving) return;
+  // Ready once the logo has faded in, which may be before React loaded.
+  useEffect(() => {
+    if (ready) return;
+    const fallback = window.setTimeout(() => setReady(true), READY_FALLBACK_MS);
+    const animations = logoBox.current?.getAnimations?.() ?? [];
+    Promise.all(animations.map((animation) => animation.finished)).then(
+      () => setReady(true),
+      () => {},
+    );
+    return () => window.clearTimeout(fallback);
+  }, [ready]);
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // On first launch the name screen comes before Home, so there may be no
-    // top bar to fly to; then the opening just fades, as under Reduce Motion.
-    const target = document.querySelector("[data-home-logo]");
-    const logo = mover.current;
-    if (reduced || !logo || !target) {
-      setLeaving("fade");
-      window.setTimeout(onDone, LEAVE_MS_FADE);
-      return;
-    }
+  useEffect(() => {
+    if (!ready || !canLeave || leaving) return;
+    const timer = window.setTimeout(
+      () => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const target = document.querySelector("[data-home-logo]");
+        const logo = mover.current;
+        if (reduced || !logo || !target) {
+          setLeaving("fade");
+          window.setTimeout(() => done.current(), FADE_MS);
+          return;
+        }
+        const from = logo.getBoundingClientRect();
+        const to = target.getBoundingClientRect();
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+        const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+        logo.style.transform = `translate(${dx}px, ${dy}px) scale(${to.width / from.width})`;
+        setLeaving("fly");
+        window.setTimeout(() => done.current(), FLY_MS);
+      },
+      fieldNeeded ? SETTLE_MS : HOLD_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [ready, canLeave, leaving, fieldNeeded]);
 
-    const from = logo.getBoundingClientRect();
-    const to = target.getBoundingClientRect();
-    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    logo.style.transform = `translate(${dx}px, ${dy}px) scale(${to.width / from.width})`;
-    setLeaving("fly");
-    window.setTimeout(onDone, LEAVE_MS);
-  }
+  const className = [
+    "opening",
+    startedInstant && "opening-instant",
+    leaving && "opening-leaving",
+    leaving && `opening-${leaving}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div
-      className={
-        leaving === null ? "opening" : `opening opening-leaving opening-${leaving}`
-      }
-    >
+    <div className={className}>
       <div className="opening-words">
         <h1 className="opening-title">
           <Typed text={TITLE} start={TITLE_START} step={TITLE_STEP} />
@@ -91,14 +148,20 @@ export function Opening({ onDone }: { onDone: () => void }) {
           <Typed text={TAGLINE} start={TAGLINE_START} step={TAGLINE_STEP} />
         </p>
       </div>
-      <div className="opening-logo">
-        <span className="opening-logo-mover" ref={mover}>
-          <Logo className="opening-logo-image" size={192} />
-        </span>
+      <div className="opening-stage">
+        <div className="opening-logo" ref={logoBox}>
+          <span className="opening-logo-mover" ref={mover}>
+            <Logo className="opening-logo-image" size={192} />
+          </span>
+        </div>
+        {showField && (
+          <OpeningName
+            initialName={initialName}
+            needed={fieldNeeded}
+            onSubmit={onSubmitName}
+          />
+        )}
       </div>
-      <button type="button" className="opening-go" onClick={goHome}>
-        Go to Home
-      </button>
     </div>
   );
 }

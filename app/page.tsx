@@ -1,17 +1,15 @@
 import { AccountGate } from "./account/account-gate";
 import { HomeScreen } from "./home/home-screen";
-import { OpeningGate } from "./opening/opening-gate";
 
 /**
- * Home. First launch: the opening, then "Go to Home" reveals the name screen
- * (AccountGate), then Home. Later launches go straight to Home.
+ * Home, under the opening. First launch: the opening asks for the reader's
+ * name under the logo, then the logo moves to the top bar and Home opens.
+ * Later launches: the logo, then Home.
  */
 export default function Home() {
   return (
-    <OpeningGate>
-      <AccountGate>
-        <HomeScreen />
-      </AccountGate>
-    </OpeningGate>
+    <AccountGate entry="opening">
+      <HomeScreen />
+    </AccountGate>
   );
 }

@@ -2,7 +2,7 @@ import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { OPENING_SEEN_SCRIPT } from "./opening/opening-seen-script";
+import { OPENING_SCRIPT } from "./opening/opening-script";
 import { TEXT_SIZE_SCRIPT } from "./text-size";
 import { THEME_COLOR } from "./theme";
 import { TabBar } from "./ui/tab-bar";
@@ -27,11 +27,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The head scripts may set data-text-size and data-opening-seen before React loads.
+    // The head scripts may set data-text-size and data-opening before React loads.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: OPENING_SEEN_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} />
       </head>
       <body>
         <SerwistProvider

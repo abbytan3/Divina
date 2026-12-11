@@ -1,3 +1,9 @@
+.home-greeting {
+  padding-top: 0.25rem;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
 .home-intro {
   padding-top: 0.75rem;
 }

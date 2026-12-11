@@ -1,5 +1,6 @@
 import { TopBar } from "../ui/top-bar";
 import { PACKAGES, SEASONAL_PLANS } from "./catalog";
+import { HomeGreeting } from "./home-greeting";
 import { PlanCard } from "./plan-card";
 import "./home.css";
 
@@ -8,6 +9,7 @@ export function HomeScreen() {
   return (
     <main className="page">
       <TopBar title="Home" />
+      <HomeGreeting />
 
       <section className="home-intro" aria-labelledby="explore-heading">
         <h2 id="explore-heading" className="home-heading">

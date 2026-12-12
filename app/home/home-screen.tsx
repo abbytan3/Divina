@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TopBar } from "../ui/top-bar";
 import { PACKAGES, SEASONAL_PLANS } from "./catalog";
 import { HomeGreeting } from "./home-greeting";
@@ -40,6 +41,11 @@ export function HomeScreen() {
           </ul>
         </ScrollRow>
       </section>
+
+      {/* TEMPORARY: T40 phase 2 removes this link and app/reminders/page.tsx */}
+      <div className="home-section">
+        <Link href="/reminders">Reminders (test)</Link>
+      </div>
     </main>
   );
 }

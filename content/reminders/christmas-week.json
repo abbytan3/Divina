@@ -1,0 +1,62 @@
+{
+  "planId": "christmas-week",
+  "source": "Lectio Divina - Database, tab Sessions, rows 2-8, columns X, Y, Z, AA. Where Z/AA are blank in the sheet, they repeat X/Y.",
+  "days": [
+    {
+      "day": 1,
+      "sessionId": "christmas-week-01",
+      "title": "Christmas Week · Day 1",
+      "text": "Today marks Day 1 of your Christmas Week plan: the angel visits Mary. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 1",
+      "textOtherDates": "Today marks Day 1 of your Christmas Week plan: the angel visits Mary. Tap to begin."
+    },
+    {
+      "day": 2,
+      "sessionId": "christmas-week-02",
+      "title": "Christmas Week · Day 2",
+      "text": "Today marks Day 2 of your Christmas Week plan: Mary visits Elizabeth. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 2",
+      "textOtherDates": "Today marks Day 2 of your Christmas Week plan: Mary visits Elizabeth. Tap to begin."
+    },
+    {
+      "day": 3,
+      "sessionId": "christmas-week-03",
+      "title": "Christmas Week · Day 3",
+      "text": "Today marks Day 3 of your Christmas Week plan: Joseph’s dream. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 3",
+      "textOtherDates": "Today marks Day 3 of your Christmas Week plan: Joseph’s dream. Tap to begin."
+    },
+    {
+      "day": 4,
+      "sessionId": "christmas-week-04",
+      "title": "Merry Christmas Eve",
+      "text": "Today marks Day 4 of your Christmas Week plan: the journey and the birth. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 4",
+      "textOtherDates": "Today marks Day 4 of your Christmas Week plan: the journey and the birth. Tap to begin."
+    },
+    {
+      "day": 5,
+      "sessionId": "christmas-week-05",
+      "title": "Merry Christmas",
+      "text": "Read Day 5 of your Christmas Week plan: the shepherds and the angels. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 5",
+      "textOtherDates": "Today marks Day 5 of your Christmas Week plan: the shepherds and the angels. Tap to begin."
+    },
+    {
+      "day": 6,
+      "sessionId": "christmas-week-06",
+      "title": "Christmas Week · Day 6",
+      "text": "Today marks Day 6 of your Christmas Week plan: the Word became flesh. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 6",
+      "textOtherDates": "Today marks Day 6 of your Christmas Week plan: the Word became flesh. Tap to begin."
+    },
+    {
+      "day": 7,
+      "sessionId": "christmas-week-07",
+      "title": "Christmas Week · Day 7",
+      "text": "Today marks Day 7, the last day of your Christmas Week plan: Simeon and Anna. Tap to begin.",
+      "titleOtherDates": "Christmas Week · Day 7",
+      "textOtherDates": "Today marks Day 7, the last day of your Christmas Week plan: Simeon and Anna. Tap to begin."
+    }
+  ]
+}

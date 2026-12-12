@@ -6,6 +6,7 @@ import { firstName } from "../../lib/account/name";
 import { emptyProgress, nextDay, planDays, type PlanDay } from "../../lib/progress/progress";
 import { useReader } from "../account/reader-store";
 import { useProgress } from "../progress/use-progress";
+import { DownloadButton } from "./download-button";
 import { CheckIcon } from "./icons";
 import { DAY_SECTIONS, type DayContent } from "./plans";
 import "./plan.css";
@@ -179,6 +180,7 @@ export function PlanPage({
           )}
         </section>
 
+        <DownloadButton planId={planId} totalDays={totalDays} />
       </div>
     </main>
   );

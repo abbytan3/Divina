@@ -1,0 +1,76 @@
+/* The "Read without internet" card on the plan page. Colours come only from
+   the variables in globals.css. */
+
+.download {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 1.5rem;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.download-title {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.download-note {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.download-status {
+  color: var(--ink);
+}
+
+.download-problem {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.download-button {
+  min-height: 3.25rem;
+  padding: 0.5rem 2rem;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--paper);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.download-button:active {
+  opacity: 0.85;
+}
+
+.download-button:disabled {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.download-quiet {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  touch-action: manipulation;
+}
+
+.download-button:focus-visible,
+.download-quiet:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

@@ -46,3 +46,37 @@ export function PassageCard({
     </div>
   );
 }
+
+/**
+ * A card folded away behind a title, the same style as the passage card. Used
+ * for the day's optional notes ("Background").
+ */
+export function BackgroundCard({ title, text }: { title: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+
+  return (
+    <div className={open ? "passage-card card open" : "passage-card card"}>
+      <button
+        type="button"
+        className="passage-toggle"
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="passage-toggle-text">
+          <span className="passage-ref">{title}</span>
+          <span className="passage-action">{open ? "Fold it away" : "Read the background"}</span>
+        </span>
+        <span className="passage-chevron">
+          <ChevronIcon />
+        </span>
+      </button>
+      <div id={panel} className="passage-panel" hidden={!open}>
+        {text.split(/\n\s*\n/).map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  );
+}

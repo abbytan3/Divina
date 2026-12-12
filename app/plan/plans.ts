@@ -1,4 +1,5 @@
-import { loadPlan, PLAN_DAYS, planText } from "../session/plan";
+import type { Translation } from "../../lib/plans/types";
+import { loadPlan, PLAN_DAYS, planText, planTexts } from "../session/plan";
 
 /** One day of a plan, ready to show: text already picked for the translation. */
 export type DayContent = {
@@ -16,8 +17,11 @@ export type DayContent = {
   /** Null until the plan has a devotional for this day. */
   devotional: string | null;
   openingPrayer: string;
-  meditationPrompt: string;
-  closingPrayer: string;
+  /** One wording per translation; the reader picks which to show. */
+  meditationPrompt: Record<Translation, string>;
+  /** Null when the day has no optional notes. */
+  optionalNotes: Record<Translation, string> | null;
+  closingPrayer: Record<Translation, string>;
   furtherInvitation: string;
 };
 
@@ -73,8 +77,9 @@ export function findPlan(planId: string): PlanContent | null {
       reference: session.passage,
       devotional: session.devotional === undefined ? null : planText(session.devotional),
       openingPrayer: planText(session.openingPrayer),
-      meditationPrompt: planText(session.meditationPrompt),
-      closingPrayer: planText(session.closingPrayer),
+      meditationPrompt: planTexts(session.meditationPrompt),
+      optionalNotes: session.optionalNotes === undefined ? null : planTexts(session.optionalNotes),
+      closingPrayer: planTexts(session.closingPrayer),
       furtherInvitation: planText(session.furtherInvitation),
     })),
   };

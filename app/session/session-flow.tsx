@@ -71,6 +71,7 @@ export function SessionFlow({
   // Asked for once the reader leaves Arrive, so opening the app costs no request.
   const { state: passage, retry } = usePassage(
     content.reference,
+    "esv",
     view === "session" && index > 0,
   );
   const heading = useRef<HTMLHeadingElement>(null);

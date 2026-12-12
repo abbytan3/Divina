@@ -12,12 +12,14 @@ import {
   type WheelEvent,
 } from "react";
 import { emptyProgress, planDays } from "../../lib/progress/progress";
+import { useSettings } from "../../lib/settings/use-settings";
 import { completeSession, useProgress } from "../progress/use-progress";
 import { usePassage } from "../session/use-passage";
 import { ChevronIcon, CloseIcon } from "./icons";
-import { PassageCard } from "./passage-card";
+import { BackgroundCard, PassageCard } from "./passage-card";
 import { DAY_SECTIONS, type DayContent } from "./plans";
 import { ProgressRing } from "./progress-ring";
+import { TranslationSwitch } from "./translation-switch";
 import "./plan.css";
 
 const DEVOTIONAL_PLACEHOLDER = "A short devotional for this day is coming soon.";
@@ -95,7 +97,10 @@ export function DayReader({
   const planHref = `/plan/${planId}`;
 
   // Asked for once the day opens, so the passage is ready when the card opens.
-  const { state: passage, retry } = usePassage(content.reference, open);
+  // The reader's default translation, saved on this device; switching it
+  // changes the whole session at once.
+  const { translation } = useSettings();
+  const { state: passage, retry } = usePassage(content.reference, translation, open);
 
   const [page, setPage] = useState(0);
   const [turn, setTurn] = useState<{ from: number; direction: Direction } | null>(null);
@@ -104,6 +109,8 @@ export function DayReader({
   // Changing this remounts the passage card folded away, so the card is always
   // collapsed when the reader comes back to Read.
   const [passageFold, setPassageFold] = useState(0);
+  // The same for the Background card on Meditate.
+  const [backgroundFold, setBackgroundFold] = useState(0);
 
   const pages = useRef<(HTMLDivElement | null)[]>([]);
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
@@ -142,6 +149,7 @@ export function DayReader({
     setTurn({ from: page, direction });
     setPage(to);
     if (to === 1) setPassageFold((n) => n + 1);
+    if (to === 2) setBackgroundFold((n) => n + 1);
     setWithin(target ? scrolledWithin(target) : 0);
     pullNow.current = null;
     setPull(null);
@@ -249,10 +257,19 @@ export function DayReader({
         onRetry={retry}
       />
     </>,
-    <Paragraphs key="meditate" text={content.meditationPrompt} />,
+    <>
+      <Paragraphs text={content.meditationPrompt[translation]} />
+      {content.optionalNotes && (
+        <BackgroundCard
+          key={backgroundFold}
+          title="Background"
+          text={content.optionalNotes[translation]}
+        />
+      )}
+    </>,
     <>
       <h3 className="part">Closing prayer</h3>
-      <Paragraphs text={content.closingPrayer} className="prayer" />
+      <Paragraphs text={content.closingPrayer[translation]} className="prayer" />
       <div className="invitation">
         <Paragraphs text={content.furtherInvitation} />
       </div>
@@ -348,7 +365,14 @@ export function DayReader({
                 <p className="plan-day-of">
                   Day {content.day} · {content.sceneTitle}
                 </p>
-                {heading(index, title, "reader-title")}
+                {index === 1 ? (
+                  <div className="reader-head-row">
+                    {heading(index, title, "reader-title")}
+                    <TranslationSwitch translation={translation} />
+                  </div>
+                ) : (
+                  heading(index, title, "reader-title")
+                )}
               </header>
 
               <div className="reader-page-body">{sections[index]}</div>

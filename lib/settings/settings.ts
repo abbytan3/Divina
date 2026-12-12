@@ -149,6 +149,26 @@ export function writeSettings(storage: SettingsStorage | null, settings: Setting
   }
 }
 
+// ---- Unsaved reading settings (/settings) ----------------------------------
+
+/** The settings the Reading section edits and saves together. */
+export type ReadingSettings = Pick<Settings, "translation" | "verseNumbers" | "textSize" | "theme">;
+
+/** Only the fields the reader has changed, so the others follow the saved values. */
+export type ReadingEdits = Partial<ReadingSettings>;
+
+/** The edits that differ from what is saved. Empty means there is nothing to save. */
+export function pendingEdits(saved: ReadingSettings, edits: ReadingEdits): ReadingEdits {
+  return Object.fromEntries(
+    Object.entries(edits).filter(([key, value]) => saved[key as keyof ReadingSettings] !== value),
+  );
+}
+
+/** The edits after one more choice. Choosing the saved value again drops that edit. */
+export function editReading(saved: ReadingSettings, edits: ReadingEdits, change: ReadingEdits): ReadingEdits {
+  return pendingEdits(saved, { ...edits, ...change });
+}
+
 // ---- The live value for the page --------------------------------------------
 
 let current: Settings | null = null;

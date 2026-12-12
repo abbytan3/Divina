@@ -22,15 +22,13 @@ export function OfflineSection({ plans }: { plans: OfflinePlanSummary[] }) {
     void refresh();
   }, [refresh]);
 
-  if (downloaded === null) return null;
-
   const group = (id: string, heading: string, saved: boolean, empty: string) => {
-    const shown = plans.filter((plan) => downloaded.has(plan.id) === saved);
+    const shown = plans.filter((plan) => downloaded?.has(plan.id) === saved);
     return (
-      <section className="settings-section settings-offline" aria-labelledby={id}>
-        <h2 id={id} className="settings-heading">
+      <div className="settings-group" role="group" aria-labelledby={id}>
+        <h3 id={id} className="settings-label">
           {heading}
-        </h2>
+        </h3>
         {shown.length === 0 ? (
           <p className="settings-empty">{empty}</p>
         ) : (
@@ -40,18 +38,26 @@ export function OfflineSection({ plans }: { plans: OfflinePlanSummary[] }) {
               planId={plan.id}
               totalDays={plan.totalDays}
               title={plan.title}
+              heading="h4"
               onChange={refresh}
             />
           ))
         )}
-      </section>
+      </div>
     );
   };
 
   return (
-    <>
-      {group("settings-downloaded", "My downloaded plans", true, "Nothing downloaded yet.")}
-      {group("settings-to-download", "Plans to download", false, "Every plan is downloaded.")}
-    </>
+    <section className="settings-section" aria-labelledby="settings-offline">
+      <h2 id="settings-offline" className="settings-heading">
+        Offline
+      </h2>
+      {downloaded !== null && (
+        <>
+          {group("settings-downloaded", "My downloaded plans", true, "Nothing downloaded yet.")}
+          {group("settings-to-download", "Plans to download", false, "Every plan is downloaded.")}
+        </>
+      )}
+    </section>
   );
 }

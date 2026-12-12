@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import "./user-menu.css";
 
-/** The round user icon at the left of the tab bar: opens Profile and Settings. */
+/** The round user icon at the right of the top bar: opens Profile and Settings. */
 export function UserMenu() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -34,7 +34,15 @@ export function UserMenu() {
   }, [open]);
 
   return (
-    <div className="user-menu" ref={root}>
+    <div
+      className="user-menu"
+      ref={root}
+      // Tabbing past the last link closes the menu.
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpen(false);
+      }}
+    >
       <button
         ref={button}
         type="button"

@@ -1,17 +1,43 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+}
+
+/* Each section is a soft card, like the reminder's (reminder-settings.css). */
 .settings-section {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
-  padding: 1rem 0;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
 }
 
+/* The reminder card's own title is its section heading, so it looks the same. */
 .settings-heading,
-.settings-label {
+.settings-reminder .reminder-row:first-child .reminder-label {
   font-size: 0.875rem;
   font-weight: 400;
+  line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* A heading inside a card, quieter than the card's own. */
+.settings-label {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.settings-hint {
+  font-size: 0.875rem;
+  line-height: 1.45;
   color: var(--ink-soft);
 }
 
@@ -75,19 +101,27 @@
   justify-content: flex-end;
 }
 
-/* One choice out of a few (translation, verse numbers, text size, appearance). */
+/* One setting: its name on the left, the choices on the right. At large text
+   the choices drop to their own line and stay on the right. */
 .choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  border: 0;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  align-self: stretch;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
 }
 
-.choice legend {
-  margin-bottom: 0.5rem;
+.choice-options {
+  display: flex;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.875rem;
 }
 
 .choice label {
@@ -104,21 +138,21 @@
   z-index: 1;
 }
 
-.choice span {
+.choice-options span {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 5rem;
+  min-width: 3.5rem;
   /* 44px is Apple's minimum touch target, whatever the text size. */
   min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--line);
+  padding: 0 0.625rem;
   border-radius: 999px;
+  color: var(--ink-soft);
 }
 
 .choice input:checked + span {
-  border-color: var(--ink);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .choice input:focus-visible + span {
@@ -126,9 +160,48 @@
   outline-offset: 3px;
 }
 
-/* The reminder card and the download cards fill the column. */
-.settings-offline {
-  align-items: stretch;
+.settings-save {
+  align-self: stretch;
+  margin-top: 0.5rem;
+  min-height: 3rem;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.settings-save[aria-disabled="true"] {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* Heard by screen readers, not seen. Takes no room in its card. */
+.settings-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The download cards sit flat inside the Offline card. */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-self: stretch;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.settings-group .download {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
 }
 
 .settings-empty {

@@ -9,11 +9,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.25rem;
-  min-height: 3.25rem;
+  /* 44px is Apple's minimum touch target; fixed so the bar keeps its height. */
+  width: 44px;
+  height: 44px;
+  /* The icon's edge sits on the content edge, mirroring the logo. */
+  margin-right: -6px;
   background: transparent;
   border: 0;
-  border-radius: 0.875rem;
+  border-radius: 50%;
   color: var(--ink-soft);
   cursor: pointer;
   touch-action: manipulation;
@@ -31,14 +34,14 @@
 }
 
 .user-icon {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 36px;
+  height: 36px;
 }
 
 .user-popover {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 0.5rem);
+  right: 0;
+  top: calc(100% + 0.25rem);
   z-index: 40;
   min-width: 10rem;
   padding: 0.5rem;

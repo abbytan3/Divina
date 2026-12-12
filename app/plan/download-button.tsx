@@ -51,6 +51,7 @@ export function DownloadButton({
   totalDays,
   title = "Read without internet",
   onChange,
+  heading: Heading = "h2",
 }: {
   planId: string;
   totalDays: number;
@@ -58,6 +59,8 @@ export function DownloadButton({
   title?: string;
   /** Called after a plan is downloaded or removed. */
   onChange?: () => void;
+  /** The level of the card's title; Settings nests it under its own headings. */
+  heading?: "h2" | "h4";
 }) {
   const online = useOnline();
   const [phase, setPhase] = useState<Phase>({ name: "checking" });
@@ -102,9 +105,9 @@ export function DownloadButton({
 
   return (
     <section className="download" aria-labelledby={titleId}>
-      <h2 id={titleId} className="download-title">
+      <Heading id={titleId} className="download-title">
         {title}
-      </h2>
+      </Heading>
 
       {phase.name === "downloaded" ? (
         <>

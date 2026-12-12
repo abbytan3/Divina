@@ -21,6 +21,8 @@ export type DayContent = {
   meditationPrompt: Record<Translation, string>;
   /** Null when the day has no optional notes. */
   optionalNotes: Record<Translation, string> | null;
+  /** The day's linked verses as the plan file lists them, e.g. "Isaiah 7:14". */
+  linkedVerses: string[];
   closingPrayer: Record<Translation, string>;
   furtherInvitation: string;
 };
@@ -79,6 +81,7 @@ export function findPlan(planId: string): PlanContent | null {
       openingPrayer: planText(session.openingPrayer),
       meditationPrompt: planTexts(session.meditationPrompt),
       optionalNotes: session.optionalNotes === undefined ? null : planTexts(session.optionalNotes),
+      linkedVerses: [...session.linkedVerses],
       closingPrayer: planTexts(session.closingPrayer),
       furtherInvitation: planText(session.furtherInvitation),
     })),

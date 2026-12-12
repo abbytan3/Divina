@@ -1,0 +1,154 @@
+/* Linked verses: the dotted references in plan text, and the sheet that opens
+   the verse in place. Text is dark brown (--ink) in the app font. */
+
+.linked-text .verse-link {
+  appearance: none;
+  margin: 0;
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  border-radius: 0.25rem;
+  color: var(--ink);
+  font: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.linked-text .verse-link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The day's linked verses, listed under the Meditate prompt. */
+.linked-verses {
+  margin-top: 1.25rem;
+}
+
+.linked-verses-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+/* The layer covers the screen; the sheet sits at its bottom edge. */
+.verse-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.verse-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  animation: verse-fade 200ms ease-out;
+}
+
+.verse-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 75vh;
+  max-height: 75dvh;
+  padding: 1rem 1.25rem calc(env(safe-area-inset-bottom) + 1.25rem);
+  padding-left: calc(env(safe-area-inset-left) + 1.25rem);
+  padding-right: calc(env(safe-area-inset-right) + 1.25rem);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  border-radius: 1.5rem 1.5rem 0 0;
+  color: var(--ink);
+  font-family: var(--font);
+  overscroll-behavior: contain;
+  animation: verse-rise 260ms ease-out;
+}
+
+.verse-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.verse-sheet-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+}
+
+.verse-sheet-close,
+.verse-sheet-retry {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.verse-sheet-close:focus-visible,
+.verse-sheet-retry:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.verse-sheet-body {
+  margin-top: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.verse-sheet-verses {
+  margin: 0 0 0.75rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.verse-sheet-credit {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.verse-sheet-quiet {
+  color: var(--ink-soft);
+}
+
+.verse-sheet-quiet p {
+  margin: 0 0 0.75rem;
+}
+
+@keyframes verse-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes verse-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduce Motion: the sheet fades in instead of rising. */
+@media (prefers-reduced-motion: reduce) {
+  .verse-sheet {
+    animation: verse-fade 200ms ease-out;
+  }
+}

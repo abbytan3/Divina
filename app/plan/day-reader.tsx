@@ -16,7 +16,8 @@ import { useSettings } from "../../lib/settings/use-settings";
 import { completeSession, useProgress } from "../progress/use-progress";
 import { usePassage } from "../session/use-passage";
 import { ChevronIcon, CloseIcon } from "./icons";
-import { BackgroundCard, PassageCard } from "./passage-card";
+import { LinkedBackgroundCard, LinkedText } from "./linked-text";
+import { PassageCard } from "./passage-card";
 import { DAY_SECTIONS, type DayContent } from "./plans";
 import { ProgressRing } from "./progress-ring";
 import { TranslationSwitch } from "./translation-switch";
@@ -259,11 +260,23 @@ export function DayReader({
     </>,
     <>
       <Paragraphs text={content.meditationPrompt[translation]} />
+      {content.linkedVerses.length > 0 && (
+        <div className="linked-verses">
+          <p className="linked-verses-label">Linked verses</p>
+          <LinkedText
+            text={content.linkedVerses.join(", ")}
+            linkedVerses={content.linkedVerses}
+            translation={translation}
+          />
+        </div>
+      )}
       {content.optionalNotes && (
-        <BackgroundCard
+        <LinkedBackgroundCard
           key={backgroundFold}
           title="Background"
           text={content.optionalNotes[translation]}
+          linkedVerses={content.linkedVerses}
+          translation={translation}
         />
       )}
     </>,

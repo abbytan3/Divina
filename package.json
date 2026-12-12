@@ -14,7 +14,8 @@
     "check:plans": "node scripts/check-plans.mjs",
     "check:fixtures": "node scripts/check-plans.mjs --fixtures",
     "check:reminders": "node lib/reminders/reminders.check.mjs",
-    "check:settings": "node lib/settings/settings.check.mjs"
+    "check:settings": "node lib/settings/settings.check.mjs",
+    "check:linked-text": "node lib/plans/linked-text.check.mjs"
   },
   "dependencies": {
     "@types/web-push": "^3.6.4",

@@ -12,12 +12,16 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "check:plans": "node scripts/check-plans.mjs",
-    "check:fixtures": "node scripts/check-plans.mjs --fixtures"
+    "check:fixtures": "node scripts/check-plans.mjs --fixtures",
+    "check:reminders": "node lib/reminders/reminders.check.mjs",
+    "check:settings": "node lib/settings/settings.check.mjs"
   },
   "dependencies": {
+    "@types/web-push": "^3.6.4",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@serwist/turbopack": "^9.6.0",

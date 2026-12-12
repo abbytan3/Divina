@@ -22,6 +22,17 @@
   outline-offset: 2px;
 }
 
+/* The day's linked verses, listed under the Meditate prompt. */
+.linked-verses {
+  margin-top: 1.25rem;
+}
+
+.linked-verses-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
 /* The layer covers the screen; the sheet sits at its bottom edge. */
 .verse-sheet-layer {
   position: fixed;

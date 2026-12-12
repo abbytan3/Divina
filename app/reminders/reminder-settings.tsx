@@ -51,11 +51,35 @@ async function post(body: unknown): Promise<boolean> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     return response.ok;
   } catch {
     return false;
   }
+}
+
+/** Deletes the reminder saved for `name`. False when offline or the server failed. */
+export function removeReminder(name: string): Promise<boolean> {
+  return post({ name, enabled: false });
+}
+
+// getRegistration, not ready: ready never settles where no worker is registered.
+async function deviceSubscription(): Promise<PushSubscription | null> {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    return (await registration?.pushManager?.getSubscription()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function hasDeviceSubscription(): Promise<boolean> {
+  return (await deviceSubscription()) !== null;
+}
+
+export async function unsubscribeDevice(): Promise<void> {
+  await (await deviceSubscription())?.unsubscribe().catch(() => false);
 }
 
 export function ReminderSettings({ value, onChange }: Props) {
@@ -112,13 +136,11 @@ export function ReminderSettings({ value, onChange }: Props) {
     setBusy(true);
     setNote(null);
     try {
-      if (!(await post({ name: reader.name, enabled: false }))) {
+      if (!(await removeReminder(reader.name))) {
         setNote("error");
         return;
       }
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      await subscription?.unsubscribe().catch(() => false);
+      await unsubscribeDevice();
       onChange({ enabled: false, time: value.time });
       setNote("saved");
     } catch {

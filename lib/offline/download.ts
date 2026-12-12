@@ -93,6 +93,8 @@ type StoredPassage = {
   reference: string;
   translation: OfflineTranslation;
   text: string;
+  /** Missing on passages saved before verse numbers were added. */
+  numberedText?: string;
   attribution: string;
 };
 
@@ -130,12 +132,16 @@ export function usablePassage(
   translation: OfflineTranslation,
 ): StoredPassage | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
-  const { reference, translation: answered, text, attribution } = body as Record<string, unknown>;
+  const { reference, translation: answered, text, numberedText, attribution } = body as Record<
+    string,
+    unknown
+  >;
   if (answered !== translation) return null;
   if (typeof reference !== "string" || reference.trim() === "") return null;
   if (typeof text !== "string" || text.trim() === "") return null;
   if (typeof attribution !== "string" || attribution.trim() === "") return null;
-  return { reference, translation, text, attribution };
+  const numbered = typeof numberedText === "string" ? { numberedText } : {};
+  return { reference, translation, text, ...numbered, attribution };
 }
 
 const LABEL: Record<OfflineTranslation, string> = { esv: "ESV", nlt: "NLT" };

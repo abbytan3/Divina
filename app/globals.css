@@ -151,55 +151,7 @@ h1 {
   color: var(--paper);
 }
 
-.text-size {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 0;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-
-.text-size legend {
-  width: 100%;
-  margin-bottom: 0.5rem;
-}
-
-.text-size label {
-  position: relative;
-  cursor: pointer;
-}
-
-.text-size input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-  /* Invisible, but on top so taps reach it. */
-  z-index: 1;
-}
-
-.text-size span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5rem;
-  /* 44px is Apple's minimum touch target, whatever the text size. */
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  text-transform: capitalize;
-}
-
-.text-size input:checked + span {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.begin:focus-visible,
-.text-size input:focus-visible + span {
+.begin:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }

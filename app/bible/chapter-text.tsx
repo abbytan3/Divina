@@ -1,9 +1,11 @@
 "use client";
 
 import type { Translation } from "../../lib/plans/types";
+import { useSettings } from "../../lib/settings/use-settings";
 import { ShortAttribution } from "./short-attribution";
 import { SHORT_NAME } from "./translation";
 import { useChapter } from "./use-chapter";
+import { VerseText } from "./verse-text";
 
 // The text comes only from /api/passage. If it can't load, say so gently, and
 // never show Bible text from anywhere else.
@@ -16,6 +18,7 @@ export function ChapterText({
 }) {
   const { state, retry } = useChapter(reference, translation);
   const name = SHORT_NAME[translation];
+  const { verseNumbers } = useSettings();
 
   if (state.status === "loading") {
     return (
@@ -42,9 +45,13 @@ export function ChapterText({
 
   return (
     <article className="bible-text">
-      {state.text.split(/\n\s*\n/).map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
-      ))}
+      {((verseNumbers && state.numberedText) || state.text)
+        .split(/\n\s*\n/)
+        .map((paragraph, index) => (
+          <p key={index}>
+            <VerseText text={paragraph} />
+          </p>
+        ))}
       <ShortAttribution translation={translation} className="bible-credit" />
     </article>
   );

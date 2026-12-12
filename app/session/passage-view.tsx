@@ -1,4 +1,8 @@
+"use client";
+
+import { useSettings } from "../../lib/settings/use-settings";
 import { ShortAttribution } from "../bible/short-attribution";
+import { VerseText } from "../bible/verse-text";
 import type { PassageState } from "./use-passage";
 
 // The text comes from /api/passage. While it loads, or if it can't, show a quiet
@@ -15,16 +19,20 @@ export function PassageView({
   /** True where the reference is already shown, e.g. on the plan's passage card. */
   hideReference?: boolean;
 }) {
+  const { verseNumbers } = useSettings();
+
   return (
     <section className="passage" aria-label={reference}>
       {!hideReference && <h3 className="reference">{reference}</h3>}
       {state.status === "ready" ? (
         <>
-          {state.passage.text.split(/\n\s*\n/).map((paragraph, index) => (
-            <p key={index} className="verses">
-              {paragraph}
-            </p>
-          ))}
+          {((verseNumbers && state.passage.numberedText) || state.passage.text)
+            .split(/\n\s*\n/)
+            .map((paragraph, index) => (
+              <p key={index} className="verses">
+                <VerseText text={paragraph} />
+              </p>
+            ))}
           <ShortAttribution
             // The API response carries its translation; use-passage asks for ESV.
             translation={"translation" in state.passage && state.passage.translation === "nlt" ? "nlt" : "esv"}

@@ -1,0 +1,7 @@
+/* Small verse numbers, kept from stretching the line. */
+.verse-number {
+  margin-right: 0.2em;
+  font-size: 0.65em;
+  line-height: 0;
+  color: var(--ink-soft);
+}

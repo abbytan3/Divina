@@ -7,6 +7,8 @@ export type PassageText = {
   /** The translation that was asked for, so the attribution always matches it. */
   translation: Translation;
   text: string;
+  /** The text with "[26]" verse markers; missing on some saved downloads. */
+  numberedText?: string;
   /** Copyright notice the publisher requires next to the text. */
   attribution: string;
 };

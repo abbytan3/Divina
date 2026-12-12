@@ -17,6 +17,9 @@ const revision =
 const APP_PAGES = [
   "/",
   "/plans",
+  // Text size and dark mode live only in Settings, so it has to open offline.
+  "/settings",
+  "/profile",
   ...planIds().flatMap((planId) => [
     `/plan/${planId}`,
     ...(findPlan(planId)?.days ?? []).map((day) => `/plan/${planId}/day/${day.day}`),

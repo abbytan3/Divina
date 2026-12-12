@@ -10,7 +10,6 @@ import {
 import { useReader } from "../account/reader-store";
 import { PlanView } from "../progress/plan-view";
 import { completeSession, useProgress } from "../progress/use-progress";
-import { TextSizeSetting } from "../text-size-setting";
 import { PassageView } from "./passage-view";
 import { STAGES, type StageId } from "./stages";
 import { usePassage } from "./use-passage";
@@ -223,8 +222,6 @@ export function SessionFlow({
           )}
         </div>
       )}
-
-      {id === "arrive" && <TextSizeSetting />}
 
       {id !== "arrive" && (
         <nav className="step-nav" aria-label="Session steps">

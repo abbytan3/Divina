@@ -7,13 +7,16 @@ import { SHORT_NOTICE } from "./attribution";
 import { fetchEsvPassage } from "./esv";
 import { PassageError } from "./errors";
 import { fetchNltPassage } from "./nlt";
+import { stripVerseNumbers } from "./text";
 
 export type PassageResponse = {
   /** Normalised, e.g. "Luke 1:26-38". */
   reference: string;
   translation: Translation;
-  /** Plain text, paragraphs separated by a blank line. */
+  /** Plain text, paragraphs separated by a blank line. No verse numbers. */
   text: string;
+  /** The same text with "[26]" before each verse, for readers who show verse numbers. */
+  numberedText: string;
   /**
    * The short credit to show with the text: "ESV" or "NLT". Pages also link to
    * the full notice on /bible/copyright/<translation> (and to www.esv.org for ESV).
@@ -95,10 +98,16 @@ export async function getPassage({
   translation,
 }: PassageQuery): Promise<PassageResponse> {
   const query = formatReference(reference);
-  const text =
+  const numberedText =
     translation === "esv"
       ? await fetchEsvPassage(query, requireKey("ESV_API_KEY"))
       : await fetchNltPassage(query, requireKey("NLT_API_KEY"));
 
-  return { reference: query, translation, text, attribution: SHORT_NOTICE[translation] };
+  return {
+    reference: query,
+    translation,
+    text: stripVerseNumbers(numberedText),
+    numberedText,
+    attribution: SHORT_NOTICE[translation],
+  };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
 import {
   describeBytes,
   downloadPlan,
@@ -46,9 +46,22 @@ const PER_PASSAGE = OFFLINE_TRANSLATIONS.length;
  * Saves a plan's Scripture text (ESV and NLT) on this device so the plan opens
  * without internet. The service worker serves the saved text (app/sw.ts).
  */
-export function DownloadButton({ planId, totalDays }: { planId: string; totalDays: number }) {
+export function DownloadButton({
+  planId,
+  totalDays,
+  title = "Read without internet",
+  onChange,
+}: {
+  planId: string;
+  totalDays: number;
+  /** Settings lists the card under the plan's name. */
+  title?: string;
+  /** Called after a plan is downloaded or removed. */
+  onChange?: () => void;
+}) {
   const online = useOnline();
   const [phase, setPhase] = useState<Phase>({ name: "checking" });
+  const titleId = useId();
 
   const refresh = useCallback(async () => {
     const status: DownloadStatus | null = await downloadStatus(planId);
@@ -71,13 +84,16 @@ export function DownloadButton({ planId, totalDays }: { planId: string; totalDay
           total: Math.round(total / PER_PASSAGE),
         }),
     });
-    if (result.ok) setPhase({ name: "downloaded", bytes: result.bytes });
-    else setPhase({ name: "failed", result });
+    if (result.ok) {
+      setPhase({ name: "downloaded", bytes: result.bytes });
+      onChange?.();
+    } else setPhase({ name: "failed", result });
   }
 
   async function remove() {
     await removeDownload(planId);
     await refresh();
+    onChange?.();
   }
 
   const estimate = planSizeEstimate(planId);
@@ -85,9 +101,9 @@ export function DownloadButton({ planId, totalDays }: { planId: string; totalDay
   const overLimit = phase.name === "failed" && phase.result.code === "verse_cap";
 
   return (
-    <section className="download" aria-labelledby="download-title">
-      <h2 id="download-title" className="download-title">
-        Read without internet
+    <section className="download" aria-labelledby={titleId}>
+      <h2 id={titleId} className="download-title">
+        {title}
       </h2>
 
       {phase.name === "downloaded" ? (

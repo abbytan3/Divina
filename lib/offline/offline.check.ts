@@ -87,6 +87,8 @@ assert.equal(usablePassage({ ...good, text: "  " }, "esv"), null);
 assert.equal(usablePassage({ error: { code: "x", message: "y" } }, "esv"), null);
 assert.equal(usablePassage(null, "esv"), null);
 assert.deepEqual(usablePassage({ ...good, extra: "dropped" }, "esv"), good);
+const numbered = { ...good, numberedText: "[26] In the sixth month…" };
+assert.deepEqual(usablePassage(numbered, "esv"), numbered);
 
 // ---- Download routine with a fake cache and fetch ----
 const ORIGIN = "https://divina.test";

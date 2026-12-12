@@ -127,7 +127,7 @@ html:has(.opening-fade) [data-home-logo] {
   width: 7rem;
   height: 7rem;
   border-radius: 1.75rem;
-  box-shadow: 0 0.5rem 1.5rem rgb(59 42 30 / 0.12);
+  box-shadow: 0 0.5rem 1.5rem var(--shadow-soft);
 }
 
 .opening-name {
@@ -145,7 +145,7 @@ html:has(.opening-fade) [data-home-logo] {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
-  background: rgb(255 255 255 / 0.45);
+  background: var(--field-bg);
   border: 1px solid var(--line);
   border-radius: 999px;
   /* 16px or more stops iPhone Safari zooming in when the field is focused. */

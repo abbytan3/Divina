@@ -1,0 +1,75 @@
+.user-menu {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.user-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px is Apple's minimum touch target; fixed so the bar keeps its height. */
+  width: 44px;
+  height: 44px;
+  /* The icon's edge sits on the content edge, mirroring the logo. */
+  margin-right: -6px;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.user-button[aria-current="page"],
+.user-button[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.user-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.user-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.user-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 40;
+  min-width: 10rem;
+  padding: 0.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 0.75rem 2rem var(--shadow-soft);
+}
+
+.user-popover[hidden] {
+  display: none;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.user-item:active {
+  background: var(--line);
+}
+
+.user-item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}

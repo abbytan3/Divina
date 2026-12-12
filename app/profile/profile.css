@@ -1,0 +1,41 @@
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-heading {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.profile-empty {
+  color: var(--ink-soft);
+}
+
+.profile-plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.profile-plan-title {
+  font-weight: 600;
+}
+
+.profile-plan-detail {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.profile-plan:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

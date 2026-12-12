@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PRIVACY_LINE } from "./privacy";
 import { displayName, MAX_NAME_LENGTH, nameProblem } from "../../lib/account/name";
 
 /**
@@ -79,7 +80,7 @@ export function NameScreen({
         <button type="submit" className="begin" disabled={busy}>
           {busy ? "One moment…" : "Continue"}
         </button>
-        <p className="privacy">Only your name and reading progress are stored.</p>
+        <p className="privacy">{PRIVACY_LINE}</p>
       </form>
     </main>
   );

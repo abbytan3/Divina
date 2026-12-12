@@ -12,15 +12,16 @@ const TIMEOUT_MS = 10_000;
 // a footnote's <span class="tn"> contains a nested tn-ref span.
 const NON_TEXT: RegExp[] = [
   /<h[23]\b[^>]*>[\s\S]*?<\/h[23]\s*>/gi, // reference heading, section headings
-  /<span class="vn"\s*>[\s\S]*?<\/span>/gi, // verse numbers
   /<a class="a-tn"\s*>[\s\S]*?<\/a>/gi, // footnote markers
   /<span class="tn-ref"\s*>[\s\S]*?<\/span>/gi, // footnote labels
   /<span class="tn"\s*>[\s\S]*?<\/span>/gi, // footnote bodies
 ];
 
-/** Plain text from the NLT HTML excerpt, without headings, verse numbers or footnotes. */
+const VERSE_NUMBER = /<span class="vn"\s*>\s*(\d+)\s*<\/span>/gi;
+
+/** Plain text from the NLT HTML excerpt, with "[26]" verse markers and no headings or footnotes. */
 export function nltHtmlToText(html: string): string {
-  let body = html;
+  let body = html.replace(VERSE_NUMBER, "[$1] ");
   for (const pattern of NON_TEXT) body = body.replace(pattern, "");
   // Removing a footnote marker can leave a space before punctuation.
   return htmlToText(body).replace(/ +([,.;:!?”’])/g, "$1");

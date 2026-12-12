@@ -58,3 +58,11 @@ The hooks strip AI co-author trailers from commit messages and block a push that
 
 - **A hook didn't run:** check `git config core.hooksPath` and that `.githooks/*` are executable (`chmod +x .githooks/*`).
 - **Codex can't commit inside a Paradev workspace:** a worktree's git data sits in the main checkout's `.git/`, which can be outside Codex's sandbox. Approve the git command when Codex asks.
+
+## Swapping in the final logo
+
+1. Replace `public/logo-source.png` with the new square PNG (1024x1024 is best; at least 512x512, with its own background).
+2. Run `sh scripts/make-icons.sh` (macOS) and commit the changed files in `public/icons/`.
+3. If the background colour differs, change `PAD_COLOR` at the top of the script.
+
+The logo shown in the app (`app/ui/logo.tsx`), the manifest icons and the Home Screen icon all use those generated files.

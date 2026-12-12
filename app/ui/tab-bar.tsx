@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { useSettings } from "../../lib/settings/use-settings";
+import { withTranslation } from "../bible/translation";
 import "./tab-bar.css";
 
 type Tab = { href: string; label: string; icon: ReactNode; current: (path: string) => boolean };
@@ -47,6 +49,7 @@ const DAY_READER = /^\/plan\/[^/]+\/day\//;
  */
 export function TabBar() {
   const path = usePathname() ?? "/";
+  const { translation } = useSettings();
   if (DAY_READER.test(path)) return null;
 
   return (
@@ -58,7 +61,8 @@ export function TabBar() {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              // The Bible tab opens in the reader's default translation.
+              href={tab.href === "/bible" ? withTranslation(tab.href, translation) : tab.href}
               className="tab"
               aria-current={current ? "page" : undefined}
             >

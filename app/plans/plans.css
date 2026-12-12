@@ -18,7 +18,7 @@
   border-radius: 1.25rem;
   color: var(--ink);
   text-decoration: none;
-  box-shadow: 0 0.375rem 1rem rgb(59 42 30 / 0.12);
+  box-shadow: 0 0.375rem 1rem var(--shadow-soft);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.15s ease;
@@ -35,7 +35,7 @@
 
 /* Same tint as the Christmas Week card on Home (home.css isn't loaded here). */
 .plans-item.tint-gold {
-  background: linear-gradient(150deg, #f6e5b9, #deb35e);
+  background: linear-gradient(150deg, var(--tint-gold-a), var(--tint-gold-b));
 }
 
 .plans-item-title {
@@ -54,7 +54,7 @@
   height: 0.375rem;
   margin-top: 0.5rem;
   overflow: hidden;
-  background: rgb(255 255 255 / 0.55);
+  background: var(--badge-bg);
   border-radius: 999px;
 }
 

@@ -5,7 +5,7 @@ export type FailureReason = "network" | "not_configured" | "other";
 
 export type ChapterState =
   | { status: "loading" }
-  | { status: "ready"; text: string }
+  | { status: "ready"; text: string; numberedText?: string }
   | { status: "failed"; reason: FailureReason };
 
 type Settled = { id: string; state: Exclude<ChapterState, { status: "loading" }> };
@@ -32,7 +32,14 @@ async function load(
       typeof body === "object" && body !== null && "text" in body
         ? (body as { text: unknown }).text
         : undefined;
-    if (typeof text === "string" && text.trim() !== "") return { status: "ready", text };
+    const numbered = (body as { numberedText?: unknown }).numberedText;
+    if (typeof text === "string" && text.trim() !== "") {
+      return {
+        status: "ready",
+        text,
+        numberedText: typeof numbered === "string" ? numbered : undefined,
+      };
+    }
   } catch {
     // Falls through to the failure below.
   }

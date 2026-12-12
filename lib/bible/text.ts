@@ -48,3 +48,8 @@ export function htmlToText(html: string): string {
     .replace(/<[^>]+>/g, "");
   return cleanText(decodeEntities(text));
 }
+
+/** Removes the "[26]" verse markers that the ESV and NLT fetchers leave in. */
+export function stripVerseNumbers(numbered: string): string {
+  return cleanText(numbered.replace(/\[\d+\][ \t\u00a0]*/g, ""));
+}

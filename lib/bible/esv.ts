@@ -8,11 +8,12 @@ const ENDPOINT = "https://api.esv.org/v3/passage/text/";
 const TIMEOUT_MS = 10_000;
 
 // Plain text only. The app shows the attribution itself, so the API's own
-// reference line, verse numbers, headings, footnotes and copyright tags are off.
+// reference line, headings, footnotes and copyright tags are off. Verse numbers
+// come as "[26]" markers, which passage.ts keeps apart from the plain text.
 const OPTIONS: Record<string, string> = {
   "include-passage-references": "false",
-  "include-verse-numbers": "false",
-  "include-first-verse-numbers": "false",
+  "include-verse-numbers": "true",
+  "include-first-verse-numbers": "true",
   "include-footnotes": "false",
   "include-footnote-body": "false",
   "include-headings": "false",
